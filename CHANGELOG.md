@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 - 2026-11-28
+
+### Fixes
+- A valve's water meter is also found by its name (*water consumption*, *Wasserverbrauch*, *consommation*…) whatever its unit, and is no longer taken for the flow: ZHA's SONOFF SWV reports its water use in L/min (#34).
+
 ## 1.4.0 - 2026-11-28
 
 ### Features

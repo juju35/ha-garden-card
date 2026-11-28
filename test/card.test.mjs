@@ -503,6 +503,28 @@ test("a valve's flow shows while it waters, its water meter always, found on its
   assert.equal(cfg.waterTotal, null);
 });
 
+test("a sensor named as a consumption is the water meter whatever its unit, never the flow (#34)", () => {
+  // ZHA's SONOFF SWV: "Volumenstrom" (flow) and "Wasserverbrauch" (water use, reported in L/min).
+  const hassWith = (meter, flow = { device_class: "volume_flow_rate", unit_of_measurement: "L/min" }) => {
+    const add = (id, name, attributes) => [id, { entity_id: id, state: "530", attributes: { friendly_name: name, ...attributes } }];
+    const h = makeHass({ extraStates: Object.fromEntries([add("sensor.patch_use", meter.name, meter.attrs), add("sensor.patch_rate", "Rasen Volumenstrom", flow)]) });
+    h.entities = { ...h.entities };
+    delete h.entities["sensor.potager_volume"];
+    delete h.entities["sensor.potager_debit"];
+    // The consumption first: it must not be taken for the flow.
+    h.entities = { "sensor.patch_use": { entity_id: "sensor.patch_use", device_id: "patch", platform: "zha" }, "sensor.patch_rate": { entity_id: "sensor.patch_rate", device_id: "patch", platform: "zha" }, ...h.entities };
+    return gc.resolve(h, { zones: ["valve.potager"] }).zones[0];
+  };
+  const zha = hassWith({ name: "Rasen Wasserverbrauch", attrs: { device_class: "volume_flow_rate", state_class: "measurement", unit_of_measurement: "L/min" } });
+  assert.equal(zha.waterTotal, "sensor.patch_use");
+  assert.equal(zha.flow, "sensor.patch_rate");
+  assert.equal(hassWith({ name: "Garden water consumption", attrs: { unit_of_measurement: "L" } }).waterTotal, "sensor.patch_use");
+  assert.equal(hassWith({ name: "Consommation d'eau", attrs: { device_class: "water", unit_of_measurement: "L" } }).waterTotal, "sensor.patch_use");
+  // A volume measured now (a tank), or a consumption that is no volume (energy), is no meter.
+  assert.equal(hassWith({ name: "Tank", attrs: { device_class: "volume", state_class: "measurement", unit_of_measurement: "L" } }).waterTotal, undefined);
+  assert.equal(hassWith({ name: "Pump energy consumption", attrs: { device_class: "energy", unit_of_measurement: "kWh" } }).waterTotal, undefined);
+});
+
 test("the mini card shows the flow of the zone watering now (#32)", async () => {
   const { html } = await mount({ zones: ["valve.potager"], weather: "none" }, {}, gc.GardenMiniCard);
   assert.match(html(), /title="Flow: 6.5 L\/min"/);
