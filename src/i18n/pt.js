@@ -75,4 +75,6 @@ export default {
   theme_auto: "Automático (segue o tema)",
   theme_day: "Dia",
   theme_night: "Noite",
+  flow: "Caudal",
+  water_total: "Água consumida",
 };

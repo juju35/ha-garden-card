@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 - 2026-11-28
+
+### Features
+- Watering zones show the valve's **flow** while it waters (on the zone's line and on the mini card) and its **water meter** (#32): a flow rate sensor and a water or volume sensor counting up, found on the valve's device (a SONOFF SWV, a LinkTap…) or set with the zone's `flow` and `water_total` options (`false` leaves one out). A tap opens their details.
+
 ## 1.3.0 - 2026-11-28
 
 ### Features

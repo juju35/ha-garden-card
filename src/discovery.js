@@ -47,6 +47,19 @@ export const deviceClass = (hass, id) => hass.states[id]?.attributes?.device_cla
 // The entity of a device whose domain and text (entity id + translation key) match.
 export const pick = (hass, list, domain, re, test = () => true) => list.find((e) => domainOf(e.entity_id) === domain && re.test(keyText(e, hass)) && test(e))?.entity_id;
 
+// A flow rate sensor: its device class, or a "flow" sensor (by name) whose unit is a rate. `named`: the name
+// already matched, so a sensor without a device class counts from its unit alone.
+const FLOW_UNIT = /\/(h|min|s)$|^(gpm|cfm)$/i;
+export const isFlow = (hass, id, named = false) => {
+  const a = hass.states[id]?.attributes || {};
+  return a.device_class === "volume_flow_rate" || (named && !a.device_class && FLOW_UNIT.test(a.unit_of_measurement || ""));
+};
+// A water meter: a water or volume sensor counting up (state class total / total_increasing).
+export const isWaterMeter = (hass, id) => {
+  const a = hass.states[id]?.attributes || {};
+  return ["water", "volume"].includes(a.device_class) && /^total/.test(a.state_class || "");
+};
+
 // A SONOFF Zigbee water valve (SWV, SWV-Z…) as Zigbee2MQTT describes it in the device registry.
 export const isSonoffSwv = (d) => !!d && /sonoff/i.test(d.manufacturer || "") && /\bSWV\b|\(SWV|^SWV/i.test(`${d.model_id || ""} ${d.model || ""}`);
 // Zigbee2MQTT's timed run of a SONOFF SWV: once, for `min` minutes (the valve takes up to 24 h).
@@ -72,6 +85,10 @@ export const buildZone = (hass, item, entry, siblings, single) => {
     durationEntity: cfg.duration_entity ?? pick(hass, list, "number", /duration|watering_time|run_time|irrigation_time|manual_watering/),
     watering: cfg.watering ?? pick(hass, list, "binary_sensor", /watering/),
     moisture: cfg.moisture ?? pick(hass, list, "sensor", /./, (e) => deviceClass(hass, e.entity_id) === "moisture"),
+    // The valve's flow, shown while it waters, and its water meter (#32): a flow rate sensor, a water / volume
+    // meter of the device (a SONOFF SWV's flow, a smart valve's total). `false` leaves one out.
+    flow: cfg.flow === false ? null : (cfg.flow ?? pick(hass, list, "sensor", /flow/, (e) => isFlow(hass, e.entity_id, true))),
+    waterTotal: cfg.water_total === false ? null : (cfg.water_total ?? pick(hass, list, "sensor", /./, (e) => isWaterMeter(hass, e.entity_id))),
     // Extra sensors shown under the zone (#30): entity ids or { entity, name, icon } (a valve's state, a flow…).
     sensors: asList(cfg.sensors)
       .map((x) => (typeof x === "string" ? { entity: x } : x && typeof x === "object" ? { entity: x.entity, name: x.name, icon: x.icon } : null))

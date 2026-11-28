@@ -75,4 +75,6 @@ export default {
   theme_auto: "Αυτόματο (ακολουθεί το θέμα)",
   theme_day: "Ημέρα",
   theme_night: "Νύχτα",
+  flow: "Ροή",
+  water_total: "Κατανάλωση νερού",
 };

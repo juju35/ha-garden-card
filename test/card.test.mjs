@@ -482,3 +482,28 @@ test("night picture: the dark theme alone, whatever the sun; illustration_theme 
   assert.equal(await night("above_horizon", true, { illustration_theme: "day" }), false);
   assert.equal(await night("above_horizon", false, { illustration_theme: "night" }), true);
 });
+
+test("a valve's flow shows while it waters, its water meter always, found on its device (#32)", async () => {
+  const m = gc.resolve(makeHass(), {});
+  const patch = m.zones.find((z) => z.entity === "valve.potager");
+  assert.equal(patch.flow, "sensor.potager_debit");
+  assert.equal(patch.waterTotal, "sensor.potager_volume");
+  // A Rain Bird controller holds every zone: its device's sensors are no zone's own.
+  assert.equal(m.zones.find((z) => z.entity === "switch.haie").flow, undefined);
+  const { html } = await mount({ zones: ["valve.potager"], weather: "none" });
+  assert.match(html(), /class="reading clickable"[^>]*data-entity="sensor.potager_debit"[^>]*>· <svg[^>]*>.*?<\/svg><span class="num">6.5 L\/min<\/span>/);
+  assert.match(html(), /data-entity="sensor.potager_volume" title="Water used: 1284 L"/);
+  // Closed: no flow, the meter stays.
+  const idle = await mount({ zones: ["valve.potager"], weather: "none" }, { overrides: { "valve.potager": { state: "closed" }, "binary_sensor.potager_arrosage": { state: "off" }, "sensor.potager_restant": { state: "0" } } });
+  assert.doesNotMatch(idle.html(), /sensor\.potager_debit/);
+  assert.match(idle.html(), /sensor\.potager_volume/);
+  // Set by hand, or left out with false.
+  const cfg = gc.resolve(makeHass(), { zones: [{ entity: "valve.potager", flow: "sensor.other_flow", water_total: false }] }).zones[0];
+  assert.equal(cfg.flow, "sensor.other_flow");
+  assert.equal(cfg.waterTotal, null);
+});
+
+test("the mini card shows the flow of the zone watering now (#32)", async () => {
+  const { html } = await mount({ zones: ["valve.potager"], weather: "none" }, {}, gc.GardenMiniCard);
+  assert.match(html(), /data-entity="sensor.potager_debit"/);
+});

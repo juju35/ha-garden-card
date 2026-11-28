@@ -26,6 +26,9 @@ entity("number.potager_duree", "patch", "linktap", null, "15", { friendly_name: 
 entity("sensor.potager_restant", "patch", "linktap", null, "492", { friendly_name: "Vegetable patch Remain Duration", unit_of_measurement: "s", device_class: "duration" });
 entity("sensor.potager_total", "patch", "linktap", null, "900", { friendly_name: "Vegetable patch Total Duration", unit_of_measurement: "s", device_class: "duration" });
 entity("binary_sensor.potager_arrosage", "patch", "linktap", null, "on", { friendly_name: "Vegetable patch Is Watering" });
+// Its flow while it waters and its water meter (#32).
+entity("sensor.potager_debit", "patch", "linktap", null, "6.5", { friendly_name: "Vegetable patch Flow Rate", unit_of_measurement: "L/min", device_class: "volume_flow_rate", state_class: "measurement" });
+entity("sensor.potager_volume", "patch", "linktap", null, "1284", { friendly_name: "Vegetable patch Total Volume", unit_of_measurement: "L", device_class: "water", state_class: "total_increasing" });
 
 // Rain Bird controller: one drip line zone (a switch).
 device("rainbird", "Rain Bird controller", "ESP-ME3");

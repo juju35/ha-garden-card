@@ -75,4 +75,6 @@ export default {
   theme_auto: "Automātiski (atbilstoši tēmai)",
   theme_day: "Diena",
   theme_night: "Nakts",
+  flow: "Plūsma",
+  water_total: "Patērētais ūdens",
 };

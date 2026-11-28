@@ -75,4 +75,6 @@ export default {
   theme_auto: "Samodejno (sledi temi)",
   theme_day: "Dan",
   theme_night: "Noč",
+  flow: "Pretok",
+  water_total: "Porabljena voda",
 };
