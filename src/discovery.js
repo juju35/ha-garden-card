@@ -54,10 +54,11 @@ export const isFlow = (hass, id, named = false) => {
   const a = hass.states[id]?.attributes || {};
   return a.device_class === "volume_flow_rate" || (named && !a.device_class && FLOW_UNIT.test(a.unit_of_measurement || ""));
 };
-// A water meter: a water or volume sensor counting up (state class total / total_increasing).
+// A water meter: a water sensor (water consumption, whatever its state class: ZHA's SONOFF SWV reports one without
+// a total state class, #34), or a volume sensor counting up (state class total / total_increasing).
 export const isWaterMeter = (hass, id) => {
   const a = hass.states[id]?.attributes || {};
-  return ["water", "volume"].includes(a.device_class) && /^total/.test(a.state_class || "");
+  return a.device_class === "water" || (a.device_class === "volume" && /^total/.test(a.state_class || ""));
 };
 
 // A SONOFF Zigbee water valve (SWV, SWV-Z…) as Zigbee2MQTT describes it in the device registry.

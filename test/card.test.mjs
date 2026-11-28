@@ -503,6 +503,22 @@ test("a valve's flow shows while it waters, its water meter always, found on its
   assert.equal(cfg.waterTotal, null);
 });
 
+test("a water meter is any water sensor, a volume sensor only when it counts up (#34)", () => {
+  const hassWith = (attrs) => {
+    const h = makeHass({ extraStates: { "sensor.patch_x": { entity_id: "sensor.patch_x", state: "530", attributes: { friendly_name: "Water consumption", ...attrs } } } });
+    h.entities = { ...h.entities, "sensor.patch_x": { entity_id: "sensor.patch_x", device_id: "patch", platform: "linktap" } };
+    delete h.entities["sensor.potager_volume"];
+    return h;
+  };
+  const meterOf = (h) => gc.resolve(h, { zones: ["valve.potager"] }).zones[0].waterTotal;
+  // ZHA's SONOFF SWV: a water sensor without a total state class.
+  assert.equal(meterOf(hassWith({ device_class: "water", unit_of_measurement: "L" })), "sensor.patch_x");
+  assert.equal(meterOf(hassWith({ device_class: "water", state_class: "measurement", unit_of_measurement: "L" })), "sensor.patch_x");
+  assert.equal(meterOf(hassWith({ device_class: "volume", state_class: "total", unit_of_measurement: "L" })), "sensor.patch_x");
+  // A volume measured now (a tank) is no meter.
+  assert.equal(meterOf(hassWith({ device_class: "volume", state_class: "measurement", unit_of_measurement: "L" })), undefined);
+});
+
 test("the mini card shows the flow of the zone watering now (#32)", async () => {
   const { html } = await mount({ zones: ["valve.potager"], weather: "none" }, {}, gc.GardenMiniCard);
   assert.match(html(), /title="Flow: 6.5 L\/min"/);

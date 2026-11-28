@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 - 2026-11-28
+
+### Fixes
+- A valve's water meter is also found when its water sensor has no total state class, as ZHA's SONOFF SWV reports it (#34).
+
 ## 1.4.0 - 2026-11-28
 
 ### Features
