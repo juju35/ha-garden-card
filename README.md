@@ -230,9 +230,9 @@ language: en
 | `running` | Binary sensor used as the zone's state instead of the entity's own (OpenSprinkler: `…_station_running`) |
 | `moisture` | Soil moisture sensor of the zone, shown on its line |
 | `flow` | Flow rate sensor of the valve, shown on the zone's line (and on the mini card) while it waters; `false` leaves it out |
-| `water_total` | Water meter of the valve (a water sensor, or a volume sensor counting up), shown on the zone's line; `false` leaves it out |
+| `water_total` | Water meter of the valve (a water or volume sensor counting up, or a sensor named as a consumption), shown on the zone's line; `false` leaves it out |
 
-Every helper left out is looked for on the zone's device (when the device holds that one zone), by its name: *remaining*, *total duration*, *next*, *duration* / *watering time*, *watering*, Gardena Bluetooth's *Open for*, and the moisture sensor; the flow and the water meter by their device class (a flow rate sensor; a water sensor, or a volume sensor counting up).
+Every helper left out is looked for on the zone's device (when the device holds that one zone), by its name: *remaining*, *total duration*, *next*, *duration* / *watering time*, *watering*, Gardena Bluetooth's *Open for*, and the moisture sensor; the flow and the water meter by their device class (a flow rate sensor; a water or volume sensor counting up, or a sensor named as a consumption: *water consumption*, *Wasserverbrauch*…).
 
 ### Plant options
 

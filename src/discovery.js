@@ -48,17 +48,23 @@ export const deviceClass = (hass, id) => hass.states[id]?.attributes?.device_cla
 export const pick = (hass, list, domain, re, test = () => true) => list.find((e) => domainOf(e.entity_id) === domain && re.test(keyText(e, hass)) && test(e))?.entity_id;
 
 // A flow rate sensor: its device class, whatever its name or language; without a device class, a sensor named
-// "flow" whose unit is a rate (`named`).
+// "flow" whose unit is a rate (`named`). A sensor named as a consumption is a water meter, not the flow (#34).
 const FLOW_UNIT = /\/(h|min|s)$|^(gpm|cfm)$/i;
-export const isFlow = (hass, id, named = false) => {
+const VOLUME_UNIT = /^(m?l|m³|m3|gal|ft³|ccf)$/i;
+// "Water consumption", "Wasserverbrauch", "consommation"…: a meter whatever its unit (ZHA's SONOFF SWV reports
+// its water use in L/min, #34). Matched on the entity's id, translation key and names (see keyText).
+const CONSUMPTION = /consum|consomm|verbrauch|verbruik|forbrug|förbrukning|forbruk|zu[zż]ycie|spot[rř]eb|potro[sš]nj|fogyaszt|kulutus|usage|water_used/;
+export const isFlow = (hass, id, named = false, consumption = false) => {
   const a = hass.states[id]?.attributes || {};
-  return a.device_class === "volume_flow_rate" || (named && !a.device_class && FLOW_UNIT.test(a.unit_of_measurement || ""));
+  return !consumption && (a.device_class === "volume_flow_rate" || (named && !a.device_class && FLOW_UNIT.test(a.unit_of_measurement || "")));
 };
-// A water meter: a water sensor (water consumption, whatever its state class: ZHA's SONOFF SWV reports one without
-// a total state class, #34), or a volume sensor counting up (state class total / total_increasing).
-export const isWaterMeter = (hass, id) => {
+// A water meter: a water or volume sensor counting up (state class total / total_increasing), or a sensor named as
+// a consumption whose unit is a volume or a rate (`consumption`).
+export const isWaterMeter = (hass, id, consumption = false) => {
   const a = hass.states[id]?.attributes || {};
-  return a.device_class === "water" || (a.device_class === "volume" && /^total/.test(a.state_class || ""));
+  if (["water", "volume"].includes(a.device_class) && /^total/.test(a.state_class || "")) return true;
+  const unit = a.unit_of_measurement || "";
+  return consumption && ["water", "volume", "volume_flow_rate", undefined].includes(a.device_class) && (VOLUME_UNIT.test(unit) || FLOW_UNIT.test(unit));
 };
 
 // A SONOFF Zigbee water valve (SWV, SWV-Z…) as Zigbee2MQTT describes it in the device registry.
@@ -88,8 +94,8 @@ export const buildZone = (hass, item, entry, siblings, single) => {
     moisture: cfg.moisture ?? pick(hass, list, "sensor", /./, (e) => deviceClass(hass, e.entity_id) === "moisture"),
     // The valve's flow, shown while it waters, and its water meter (#32): a flow rate sensor, a water / volume
     // meter of the device (a SONOFF SWV's flow, a smart valve's total). `false` leaves one out.
-    flow: cfg.flow === false ? null : (cfg.flow ?? pick(hass, list, "sensor", /./, (e) => isFlow(hass, e.entity_id, /flow/.test(keyText(e, hass))))),
-    waterTotal: cfg.water_total === false ? null : (cfg.water_total ?? pick(hass, list, "sensor", /./, (e) => isWaterMeter(hass, e.entity_id))),
+    flow: cfg.flow === false ? null : (cfg.flow ?? pick(hass, list, "sensor", /./, (e) => isFlow(hass, e.entity_id, /flow/.test(keyText(e, hass)), CONSUMPTION.test(keyText(e, hass))))),
+    waterTotal: cfg.water_total === false ? null : (cfg.water_total ?? pick(hass, list, "sensor", /./, (e) => isWaterMeter(hass, e.entity_id, CONSUMPTION.test(keyText(e, hass))))),
     // Extra sensors shown under the zone (#30): entity ids or { entity, name, icon } (a valve's state, a flow…).
     sensors: asList(cfg.sensors)
       .map((x) => (typeof x === "string" ? { entity: x } : x && typeof x === "object" ? { entity: x.entity, name: x.name, icon: x.icon } : null))
