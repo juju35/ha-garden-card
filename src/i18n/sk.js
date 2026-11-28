@@ -75,4 +75,6 @@ export default {
   theme_auto: "Automaticky (podľa témy)",
   theme_day: "Deň",
   theme_night: "Noc",
+  flow: "Prietok",
+  water_total: "Spotrebovaná voda",
 };

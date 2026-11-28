@@ -75,4 +75,6 @@ export default {
   theme_auto: "Автоматически (по теме)",
   theme_day: "День",
   theme_night: "Ночь",
+  flow: "Расход",
+  water_total: "Израсходовано воды",
 };

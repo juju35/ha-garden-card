@@ -75,4 +75,6 @@ export default {
   theme_auto: "Automatisch (volgt het thema)",
   theme_day: "Dag",
   theme_night: "Nacht",
+  flow: "Debiet",
+  water_total: "Waterverbruik",
 };

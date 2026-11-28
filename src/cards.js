@@ -121,7 +121,7 @@ export class GardenCard extends HTMLElement {
   }
 
   _entityIds(m) {
-    const z = m.zones.flatMap((z) => [z.entity, z.remaining, z.total, z.next, z.durationEntity, z.watering, z.running, z.moisture, ...(z.sensors || []).map((x) => x.entity)]);
+    const z = m.zones.flatMap((z) => [z.entity, z.remaining, z.total, z.next, z.durationEntity, z.watering, z.running, z.moisture, z.flow, z.waterTotal, ...(z.sensors || []).map((x) => x.entity)]);
     const p = m.plants.flatMap((p) => [p.entity, ...Object.values(p.sensors), ...(p.limits || [])]);
     return [...z, ...p, ...m.soil.map((s) => s.entity), m.weather, this._config.rain_sensor, this._config.next_run].filter(Boolean);
   }
@@ -807,9 +807,21 @@ export class GardenCard extends HTMLElement {
       const at = timeOf(this._s(z.next));
       parts.push(`<span>${esc(at && at > Date.now() ? this._t("next", { when: fmtWhen(this._hass, this._config, at) }) : this._t("idle"))}</span>`);
     }
+    if (tm.running) parts.push(this._zoneReading(z.flow, "flow"));
     const ms = num(this._s(z.moisture));
     if (ms !== null) parts.push(`<span>· ${svgIcon(ICONS.moisture)}</span><span>${Math.round(ms)} %</span>`);
+    parts.push(this._zoneReading(z.waterTotal, "water_total"));
     return `<div class="line${tm.running ? " active" : ""}">${parts.join("")}</div>`;
+  }
+
+  // A reading of the zone's line (#32): its flow while it waters, its water meter. Nothing when the sensor has no
+  // number. Plain text: the line is inside the zone's own button (a tap opens the zone), no button in a button.
+  _zoneReading(id, key) {
+    const st = id && this._s(id);
+    if (!st || num(st) === null) return "";
+    const unit = st.attributes?.unit_of_measurement;
+    const text = this._hass.formatEntityState?.(st) ?? (unit ? `${st.state} ${unit}` : st.state);
+    return `<span class="reading" title="${esc(`${this._t(key)}: ${text}`)}">· ${svgIcon(ICONS[key])}<span class="num">${esc(text)}</span></span>`;
   }
 
   // The zone's extra sensors (#30): name and state, the entity's icon when it has one; a tap opens its details.
@@ -996,7 +1008,7 @@ export class GardenMiniCard extends GardenCard {
     const zoneLine = z
       ? `<div class="line active clickable" role="button" tabindex="0" data-entity="${esc(z.entity)}">${svgIcon(ICONS.sprinkler)}<span>${esc(z.name)}</span>${
           tm.end ? `<span class="num" data-end="${tm.end}">${esc(this._t("left", { time: fmtCountdown(tm.end - Date.now()) }))}</span>` : ""
-        }</div>`
+        }${this._zoneReading(z.flow, "flow")}</div>`
       : "";
     const info = zoneLine + this._lines(m, sum, true);
     const pic = this._picture(sum);

@@ -75,4 +75,6 @@ export default {
   theme_auto: "Automatisk (følger temaet)",
   theme_day: "Dag",
   theme_night: "Nat",
+  flow: "Gennemstrømning",
+  water_total: "Vandforbrug",
 };
