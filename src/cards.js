@@ -815,13 +815,13 @@ export class GardenCard extends HTMLElement {
   }
 
   // A reading of the zone's line (#32): its flow while it waters, its water meter. Nothing when the sensor has no
-  // number; a tap opens its details.
+  // number. Plain text: the line is inside the zone's own button (a tap opens the zone), no button in a button.
   _zoneReading(id, key) {
     const st = id && this._s(id);
     if (!st || num(st) === null) return "";
     const unit = st.attributes?.unit_of_measurement;
     const text = this._hass.formatEntityState?.(st) ?? (unit ? `${st.state} ${unit}` : st.state);
-    return `<span class="reading clickable"${moreInfo(id)} title="${esc(`${this._t(key)}: ${text}`)}">· ${svgIcon(ICONS[key])}<span class="num">${esc(text)}</span></span>`;
+    return `<span class="reading" title="${esc(`${this._t(key)}: ${text}`)}">· ${svgIcon(ICONS[key])}<span class="num">${esc(text)}</span></span>`;
   }
 
   // The zone's extra sensors (#30): name and state, the entity's icon when it has one; a tap opens its details.

@@ -55,7 +55,7 @@ export const BASE_STYLE = `
   .line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-text-color); min-width: 0; }
   .line .icon { width: 16px; height: 16px; }
   .line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .line .reading { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; cursor: pointer; }
+  .line .reading { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
   /* A zone's extra sensors (#30): small neutral pills, their state in the text colour, the active ones in the accent. */
   .zsensors { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-width: 0; }
   .zs { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 1px 8px; border-radius: 10px; font-size: 11px; line-height: 18px; cursor: pointer;
