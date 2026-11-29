@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 - 2026-11-29
+
+### Fixes
+- A watering zone's line no longer cuts its countdown, flow and water meter (*8:12 l… · 6.5 L/…*) when they do not fit: they go to the next row whole (#36).
+
 ## 1.4.1 - 2026-11-28
 
 ### Fixes

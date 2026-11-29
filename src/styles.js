@@ -56,6 +56,10 @@ export const BASE_STYLE = `
   .line .icon { width: 16px; height: 16px; }
   .line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .line .reading { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
+  /* A zone's line wraps rather than cutting its values (#36): the countdown, the flow and the water meter go to the next
+     row whole when they do not fit; a single value wider than the line still ellipsises. */
+  .line.wrap { flex-wrap: wrap; row-gap: 2px; }
+  .line.wrap span { max-width: 100%; }
   /* A zone's extra sensors (#30): small neutral pills, their state in the text colour, the active ones in the accent. */
   .zsensors { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-width: 0; }
   .zs { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 1px 8px; border-radius: 10px; font-size: 11px; line-height: 18px; cursor: pointer;

@@ -811,7 +811,7 @@ export class GardenCard extends HTMLElement {
     const ms = num(this._s(z.moisture));
     if (ms !== null) parts.push(`<span>· ${svgIcon(ICONS.moisture)}</span><span>${Math.round(ms)} %</span>`);
     parts.push(this._zoneReading(z.waterTotal, "water_total"));
-    return `<div class="line${tm.running ? " active" : ""}">${parts.join("")}</div>`;
+    return `<div class="line wrap${tm.running ? " active" : ""}">${parts.join("")}</div>`;
   }
 
   // A reading of the zone's line (#32): its flow while it waters, its water meter. Nothing when the sensor has no
@@ -1006,7 +1006,7 @@ export class GardenMiniCard extends GardenCard {
     const z = sum.running[0];
     const tm = z && this._timing(z);
     const zoneLine = z
-      ? `<div class="line active clickable" role="button" tabindex="0" data-entity="${esc(z.entity)}">${svgIcon(ICONS.sprinkler)}<span>${esc(z.name)}</span>${
+      ? `<div class="line wrap active clickable" role="button" tabindex="0" data-entity="${esc(z.entity)}">${svgIcon(ICONS.sprinkler)}<span>${esc(z.name)}</span>${
           tm.end ? `<span class="num" data-end="${tm.end}">${esc(this._t("left", { time: fmtCountdown(tm.end - Date.now()) }))}</span>` : ""
         }${this._zoneReading(z.flow, "flow")}</div>`
       : "";
