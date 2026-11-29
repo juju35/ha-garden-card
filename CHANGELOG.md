@@ -3,7 +3,7 @@
 ## 1.4.2 - 2026-11-29
 
 ### Fixes
-- A watering zone's line no longer cuts its countdown, flow and water meter (*8:12 l… · 6.5 L/…*) when they do not fit: they go to the next row whole (#36).
+- A watering zone's line no longer cuts its countdown, flow, water meter and soil moisture (*8:12 l… · 6.5 L/…*) when they do not fit: they go to the next row whole, each icon with its value, and their icons set them apart (no *·* left at the start of a row). The running zone's name takes 60 % of the line at most, so that its countdown stays beside it (#36).
 
 ## 1.4.1 - 2026-11-28
 

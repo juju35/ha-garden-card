@@ -809,7 +809,8 @@ export class GardenCard extends HTMLElement {
     }
     if (tm.running) parts.push(this._zoneReading(z.flow, "flow"));
     const ms = num(this._s(z.moisture));
-    if (ms !== null) parts.push(`<span>· ${svgIcon(ICONS.moisture)}</span><span>${Math.round(ms)} %</span>`);
+    // Icon and value in one item: the line may wrap, never between them (#36).
+    if (ms !== null) parts.push(`<span class="reading" title="${esc(`${this._t("moisture")}: ${Math.round(ms)} %`)}">${svgIcon(ICONS.moisture)}<span class="num">${Math.round(ms)} %</span></span>`);
     parts.push(this._zoneReading(z.waterTotal, "water_total"));
     return `<div class="line wrap${tm.running ? " active" : ""}">${parts.join("")}</div>`;
   }
@@ -821,7 +822,7 @@ export class GardenCard extends HTMLElement {
     if (!st || num(st) === null) return "";
     const unit = st.attributes?.unit_of_measurement;
     const text = this._hass.formatEntityState?.(st) ?? (unit ? `${st.state} ${unit}` : st.state);
-    return `<span class="reading" title="${esc(`${this._t(key)}: ${text}`)}">· ${svgIcon(ICONS[key])}<span class="num">${esc(text)}</span></span>`;
+    return `<span class="reading" title="${esc(`${this._t(key)}: ${text}`)}">${svgIcon(ICONS[key])}<span class="num">${esc(text)}</span></span>`;
   }
 
   // The zone's extra sensors (#30): name and state, the entity's icon when it has one; a tap opens its details.
@@ -1006,7 +1007,7 @@ export class GardenMiniCard extends GardenCard {
     const z = sum.running[0];
     const tm = z && this._timing(z);
     const zoneLine = z
-      ? `<div class="line wrap active clickable" role="button" tabindex="0" data-entity="${esc(z.entity)}">${svgIcon(ICONS.sprinkler)}<span>${esc(z.name)}</span>${
+      ? `<div class="line wrap active clickable" role="button" tabindex="0" data-entity="${esc(z.entity)}">${svgIcon(ICONS.sprinkler)}<span class="zn">${esc(z.name)}</span>${
           tm.end ? `<span class="num" data-end="${tm.end}">${esc(this._t("left", { time: fmtCountdown(tm.end - Date.now()) }))}</span>` : ""
         }${this._zoneReading(z.flow, "flow")}</div>`
       : "";

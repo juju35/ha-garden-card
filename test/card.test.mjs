@@ -491,7 +491,7 @@ test("a valve's flow shows while it waters, its water meter always, found on its
   // A Rain Bird controller holds every zone: its device's sensors are no zone's own.
   assert.equal(m.zones.find((z) => z.entity === "switch.haie").flow, undefined);
   const { html } = await mount({ zones: ["valve.potager"], weather: "none" });
-  assert.match(html(), /class="reading" title="Flow: 6.5 L\/min">· <svg[^>]*>.*?<\/svg><span class="num">6.5 L\/min<\/span>/);
+  assert.match(html(), /class="reading" title="Flow: 6.5 L\/min"><svg[^>]*>.*?<\/svg><span class="num">6.5 L\/min<\/span>/);
   assert.match(html(), /class="reading" title="Water used: 1284 L"/);
   // Closed: no flow, the meter stays.
   const idle = await mount({ zones: ["valve.potager"], weather: "none" }, { overrides: { "valve.potager": { state: "closed" }, "binary_sensor.potager_arrosage": { state: "off" }, "sensor.potager_restant": { state: "0" } } });
@@ -541,4 +541,16 @@ test("a flow sensor is found by its device class whatever its name, a named one 
   assert.equal(flowOf(hassWith({ device_class: "volume_flow_rate", unit_of_measurement: "L/min" }, "Débit")), "sensor.patch_x");
   assert.equal(flowOf(hassWith({ unit_of_measurement: "m³/h" }, "Garden flow")), "sensor.patch_x");
   assert.equal(flowOf(hassWith({ unit_of_measurement: "m³/h" }, "Débit")), undefined);
+});
+
+test("a zone's line wraps, each value whole: icon and value in one item, no separator to start a row (#36)", async () => {
+  const { html } = await mount({ zones: [{ entity: "valve.potager", moisture: "sensor.sol_gazon" }], weather: "none" });
+  assert.match(html(), /<div class="line wrap active">/);
+  assert.match(html(), /class="reading" title="Moisture: 31 %"><svg[^>]*>.*?<\/svg><span class="num">31 %<\/span><\/span>/);
+  assert.doesNotMatch(html(), /class="line wrap[^"]*">[^]*?·[^]*?<\/div>/);
+});
+
+test("the mini card's running zone: its name capped so that its countdown stays beside it (#36)", async () => {
+  const { html } = await mount({}, {}, gc.GardenMiniCard);
+  assert.match(html(), /class="line wrap active clickable"[^>]*><svg[^>]*>.*?<\/svg><span class="zn">Vegetable patch<\/span>/);
 });
