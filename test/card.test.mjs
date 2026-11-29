@@ -547,7 +547,7 @@ test("a zone's line wraps, each value whole: icon and value in one item, no sepa
   const { html } = await mount({ zones: [{ entity: "valve.potager", moisture: "sensor.sol_gazon" }], weather: "none" });
   assert.match(html(), /<div class="line wrap active">/);
   assert.match(html(), /class="reading" title="Moisture: 31 %"><svg[^>]*>.*?<\/svg><span class="num">31 %<\/span><\/span>/);
-  assert.doesNotMatch(html(), /class="line wrap[^"]*">[^]*?·[^]*?<\/div>/);
+  assert.doesNotMatch(html(), /class="line wrap[^"]*">[\s\S]*?·/);
 });
 
 test("the mini card's running zone: its name capped so that its countdown stays beside it (#36)", async () => {
