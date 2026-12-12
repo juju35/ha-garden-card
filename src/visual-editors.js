@@ -120,8 +120,6 @@ export class GardenEditorBase extends HTMLElement {
     const toggles = this.constructor.toggles;
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.computeLabel = (s) => t(this._hass, this._config, s.name);
-      this._form.computeHelper = (s) => (s.name === "zoom" ? t(this._hass, this._config, "zoom_helper") : undefined);
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const defaults = { ...Object.fromEntries(toggles), rain_threshold: 2, rain_probability: 70, rain_window: 24, illustration_theme: "auto", collapsed: DEFAULT_COLLAPSED };
@@ -142,10 +140,15 @@ export class GardenEditorBase extends HTMLElement {
       this._formConfig = this._config;
       this._form.data = data;
     }
-    const l = lang(this._hass, this._config);
-    if (this._schemaLang !== l) {
-      this._schemaLang = l;
-      this._form.schema = this._schema();
+    // The schema carries translated labels: it is set again when they change too, e.g. once the language's translations
+    // have loaded after a first render in English, with new label functions so that the field names follow.
+    const schema = this._schema();
+    const key = JSON.stringify([lang(this._hass, this._config), schema, t(this._hass, this._config, "title")]);
+    if (this._schemaLang !== key) {
+      this._schemaLang = key;
+      this._form.computeLabel = (s) => t(this._hass, this._config, s.name);
+      this._form.computeHelper = (s) => (s.name === "zoom" ? t(this._hass, this._config, "zoom_helper") : undefined);
+      this._form.schema = schema;
     }
   }
 }
