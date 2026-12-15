@@ -121,7 +121,7 @@ export class GardenCard extends HTMLElement {
   }
 
   _entityIds(m) {
-    const z = m.zones.flatMap((z) => [z.entity, z.remaining, z.total, z.next, z.durationEntity, z.watering, z.running, z.moisture, z.flow, z.waterTotal, ...(z.sensors || []).map((x) => x.entity)]);
+    const z = m.zones.flatMap((z) => [z.entity, z.remaining, z.total, z.next, z.durationEntity, z.watering, z.running, z.moisture, z.flow, z.waterTotal, ...Object.values(z.irrigation), ...(z.sensors || []).map((x) => x.entity)]);
     const p = m.plants.flatMap((p) => [p.entity, ...Object.values(p.sensors), ...(p.limits || [])]);
     return [...z, ...p, ...m.soil.map((s) => s.entity), m.weather, this._config.rain_sensor, this._config.next_run].filter(Boolean);
   }
@@ -388,6 +388,7 @@ export class GardenCard extends HTMLElement {
   }
 
   _startZone(z, min) {
+    if (this._paused(z)) return;
     RUNS.set(z.entity, { end: Date.now() + min * 6e4, total: min * 6e4, own: true });
     this._run(this._startCalls(z, min));
     this._update();
@@ -410,6 +411,7 @@ export class GardenCard extends HTMLElement {
     this._dirty = false;
     const m = this._resolve();
     if (m) this._subscribeForecast(this._config.show_weather === false ? null : m.weather);
+    if (m && this._config.show_zones !== false) this._readWaterDays(m);
     let html = this._render();
     if (this._dialog) {
       html = html.replace(/<ha-card>([\s\S]*)<\/ha-card>\s*$/, (_, inner) => `<ha-card class="dialog-open">${inner}${this._dialogHtml()}</ha-card>`);
@@ -517,7 +519,15 @@ export class GardenCard extends HTMLElement {
       return this._update();
     }
     const zone = this._model?.zones.find((z) => z.entity === entity);
+    if (action === "winter" && zone) {
+      const id = zone.irrigation.winter_pause;
+      if (id && id !== zone.entity && /^(input_boolean|switch)\./.test(id) && valid(this._s(id))) {
+        this._run([[domainOf(id), this._paused(zone) ? "turn_off" : "turn_on", { entity_id: id }]]);
+      }
+      return;
+    }
     if (action === "start" && zone) {
+      if (this._paused(zone)) return;
       if (this._zoneOffline(zone)) return;
       if (!this._supportsDuration(zone)) return this._startZone(zone, this._defaultMinutes(zone));
       return this._openDialog({ zone: zone.entity, name: zone.name, minutes: this._defaultMinutes(zone), max: this._maxMinutes(zone) });
@@ -842,7 +852,67 @@ export class GardenCard extends HTMLElement {
     return chips.some(Boolean) ? `<div class="zsensors">${chips.join("")}</div>` : "";
   }
 
+  _paused(z) {
+    const id = z.irrigation?.winter_pause;
+    return !!id && this._s(id)?.state !== "off";
+  }
+
+  _readWaterDays(m) {
+    const ids = [...new Set(m.zones.filter((z) => !this._paused(z)).flatMap((z) => [z.irrigation.day_volume, z.irrigation.day_minutes]).filter(Boolean))];
+    if (!ids.length || !this._hass.callWS) return;
+    const now = Date.now();
+    const key = ids.join(",") + ":" + Math.floor(now / 900000);
+    if (key === this._waterKey) return;
+    this._waterKey = key;
+    this._hass.callWS({ type: "recorder/statistics_during_period", statistic_ids: ids, period: "day", types: ["max"], start_time: new Date(now - 8 * 86400000).toISOString(), end_time: new Date(now).toISOString() })
+      .then((rows) => {
+        if (key !== this._waterKey) return;
+        this._waterRows = rows;
+        this._update();
+      }).catch(() => { /* Keep live readings if Recorder is unavailable. */ });
+  }
+
+  _waterDays(id) {
+    if (!id) return [];
+    const zone = this._hass.config?.time_zone;
+    const day = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: zone });
+    const date = new Date(day(Date.now()) + "T12:00:00Z");
+    const rows = new Map((this._waterRows?.[id] || []).map((r) => [day(r.start), r.max]));
+    return Array.from({ length: 7 }, (_, i) => {
+      const key = new Date(date.getTime() - (6 - i) * 86400000).toISOString().slice(0, 10);
+      const n = i === 6 ? num(this._s(id)) : rows.get(key);
+      return Number.isFinite(n) ? n : null;
+    });
+  }
+
+  _waterInfo(z, mini = false) {
+    const a = z.irrigation;
+    if (!a || !Object.keys(a).length) return "";
+    const paused = this._paused(z);
+    const winter = a.winter_pause ? `<button class="btn" data-action="winter" data-entity="${esc(z.entity)}" aria-pressed="${paused}"${valid(this._s(a.winter_pause)) ? "" : " disabled"}>${esc(this._t("winter_pause"))} · ${esc(valid(this._s(a.winter_pause)) ? this._s(a.winter_pause).state : this._t("unavailable"))}</button>` : "";
+    if (paused) return winter;
+    const fields = (mini ? ["cycle_volume", "decision", "valve_fault"] : ["decision", "cycle_volume", "cold_min", "last_rain", "battery", "valve_fault", "rain_delay", "cycle_count"]).map((k) => {
+      const st = this._s(a[k]);
+      if (!valid(st) || (k === "cycle_volume" && !this._zoneRunning(z))) return "";
+      const unit = st.attributes?.unit_of_measurement || "";
+      const frost = k === "cold_min" && Number(st.state) <= (unit === "°F" ? 32 : 0);
+      const alert = frost || (k === "valve_fault" && st.state === "on");
+      const label = frost ? this._t("frost") : this._t(k);
+      return `<div${alert ? ' style="color:var(--gc-crit)"' : ""}>${esc(k === "decision" ? "" : label + " · ")}${esc(this._hass.formatEntityState?.(st) || [st.state, unit].filter(Boolean).join(" "))}</div>`;
+    }).join("");
+    if (mini) return fields;
+    const volume = this._waterDays(a.day_volume);
+    const minutes = this._waterDays(a.day_minutes);
+    const format = (v, unit) => v == null ? "—" : fmtNum(v, 1, this._locale()) + " " + unit;
+    const value = (vs, unit, week) => !vs.length ? "" : format(!week ? vs[6] : vs.includes(null) ? null : vs.reduce((a,b) => a+b, 0), unit);
+    const summary = (week) => [value(volume, "L", week), value(minutes, "min", week)].filter(Boolean).join(" · ");
+    const max = Math.max(1, ...volume);
+    const bars = volume.map((v) => `<span title="${format(v, "L")}" style="flex:1;text-align:center">${v == null ? "—" : `<span style="display:block;border-radius:4px;background:var(--gc-accent);height:${Math.max(1, 52*v/max)}px"></span>`}</span>`).join("");
+    return `<div class="water-info">${fields}${summary(false) ? `<b>${esc(this._t("daily_total"))} · ${summary(false)}</b><div>${esc(this._t("week_total"))} · ${summary(true)}</div>` : ""}${bars ? `<div style="display:flex;align-items:end;gap:8px;height:56px">${bars}</div>` : ""}${winter}</div>`;
+  }
+
   _zoneButton(z, tm, round = false) {
+    if (!tm.running && this._paused(z)) return "";
     const off = this._zoneOffline(z) ? " disabled" : "";
     const [action, icon, label, cls] = tm.running ? ["stop", ICONS.stop, this._t("stop"), "active"] : ["start", ICONS.play, this._t("start"), ""];
     const aria = `${label}: ${z.name}`;
@@ -857,9 +927,9 @@ export class GardenCard extends HTMLElement {
       const tm = this._timing(z);
       return `<div class="zone">
         ${this._zoneIcon(z, tm)}
-        <div class="info clickable" role="button" tabindex="0" data-entity="${esc(z.entity)}"><div class="zname">${esc(z.name)}</div>${this._zoneLine(z, tm)}${this._zoneSensors(z)}</div>
+        <div class="info clickable" role="button" tabindex="0" data-entity="${esc(z.entity)}"><div class="zname">${esc(z.name)}</div>${this._paused(z) && !tm.running ? "" : this._zoneLine(z, tm) + this._zoneSensors(z)}</div>
         ${this._zoneButton(z, tm)}
-      </div>`;
+      </div>${this._waterInfo(z)}`;
     });
     const n = m.zones.length;
     return `<div>${this._sectionTitle("zones", ICONS.sprinkler, this._t("zones"), String(n))}${this._isCollapsed("zones") ? "" : `<div class="zones">${rows.join("")}</div>`}</div>`;
@@ -1011,7 +1081,8 @@ export class GardenMiniCard extends GardenCard {
           tm.end ? `<span class="num" data-end="${tm.end}">${esc(this._t("left", { time: fmtCountdown(tm.end - Date.now()) }))}</span>` : ""
         }${this._zoneReading(z.flow, "flow")}</div>`
       : "";
-    const info = zoneLine + this._lines(m, sum, true);
+    const selected = z || m.zones.find((item) => Object.keys(item.irrigation).length);
+    const info = zoneLine + (selected ? this._waterInfo(selected, true) : "") + (selected && this._paused(selected) ? "" : this._lines(m, sum, true));
     const pic = this._picture(sum);
     const content =
       pic || info || z

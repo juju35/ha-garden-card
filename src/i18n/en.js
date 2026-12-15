@@ -1,5 +1,18 @@
 // STRINGS — "en" (the source every other language follows).
 export default {
+  winter_pause: "Winter pause",
+  decision: "Watering decision",
+  day_volume: "Daily volume (L)",
+  day_minutes: "Daily duration (min)",
+  cycle_volume: "Current volume",
+  cold_min: "24 h minimum",
+  last_rain: "Last rain",
+  valve_fault: "Valve fault",
+  rain_delay: "Rain delay",
+  cycle_count: "Cycles",
+  daily_total: "Today",
+  week_total: "7 days",
+  frost: "Frost",
   garden: "Garden",
   zones: "Watering zones",
   plants: "Plants",

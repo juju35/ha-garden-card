@@ -1,5 +1,18 @@
 // STRINGS — "bg"; a missing key falls back to English.
 export default {
+  winter_pause: "Зимна пауза",
+  decision: "Решение за поливане",
+  day_volume: "Обем за деня (L)",
+  day_minutes: "Продължителност (min)",
+  cycle_volume: "Текущ обем",
+  cold_min: "Минимум за 24 часа",
+  last_rain: "Последен дъжд",
+  valve_fault: "Повреда на клапана",
+  rain_delay: "Отлагане при дъжд",
+  cycle_count: "Цикли",
+  daily_total: "Днес",
+  week_total: "7 дни",
+  frost: "Слана",
   garden: "Градина",
   zones: "Зони за поливане",
   plants: "Растения",

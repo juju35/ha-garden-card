@@ -1,5 +1,18 @@
 // STRINGS — "de"; a missing key falls back to English.
 export default {
+  winter_pause: "Winterpause",
+  decision: "Bewässerungsentscheidung",
+  day_volume: "Tagesmenge (l)",
+  day_minutes: "Tagesdauer (min)",
+  cycle_volume: "Aktuelle Menge",
+  cold_min: "Minimum in 24 h",
+  last_rain: "Letzter Regen",
+  valve_fault: "Ventilfehler",
+  rain_delay: "Regenpause",
+  cycle_count: "Zyklen",
+  daily_total: "Heute",
+  week_total: "7 Tage",
+  frost: "Frost",
   garden: "Garten",
   zones: "Bewässerungszonen",
   plants: "Pflanzen",

@@ -1,5 +1,18 @@
 // STRINGS — "uk"; a missing key falls back to English.
 export default {
+  winter_pause: "Зимова пауза",
+  decision: "Рішення про полив",
+  day_volume: "Об’єм за день (л)",
+  day_minutes: "Час за день (хв)",
+  cycle_volume: "Поточний об’єм",
+  cold_min: "Мінімум за добу",
+  last_rain: "Останній дощ",
+  valve_fault: "Несправність клапана",
+  rain_delay: "Відкладення через дощ",
+  cycle_count: "Цикли",
+  daily_total: "Сьогодні",
+  week_total: "7 днів",
+  frost: "Заморозки",
   garden: "Сад",
   zones: "Зони поливу",
   plants: "Рослини",

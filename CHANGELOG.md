@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 - 2026-12-15
+
+### Features
+- Add optional zone helpers, watering history and winter pause controls to Garden Card and its Mini.
+
 ## 1.4.3 - 2026-12-10
 
 ### Fixes

@@ -1,5 +1,18 @@
 // STRINGS — "el"; a missing key falls back to English.
 export default {
+  winter_pause: "Χειμερινή παύση",
+  decision: "Απόφαση ποτίσματος",
+  day_volume: "Ημερήσιος όγκος (L)",
+  day_minutes: "Ημερήσια διάρκεια (λεπτά)",
+  cycle_volume: "Τρέχων όγκος",
+  cold_min: "Ελάχιστο 24 ωρών",
+  last_rain: "Τελευταία βροχή",
+  valve_fault: "Βλάβη βαλβίδας",
+  rain_delay: "Αναβολή λόγω βροχής",
+  cycle_count: "Κύκλοι",
+  daily_total: "Σήμερα",
+  week_total: "7 ημέρες",
+  frost: "Παγετός",
   garden: "Κήπος",
   zones: "Ζώνες ποτίσματος",
   plants: "Φυτά",

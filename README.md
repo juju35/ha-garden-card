@@ -417,3 +417,26 @@ Gardena, Rain Bird, OpenSprinkler, Hunter Hydrawise, LinkTap, Rachio, Orbit B-hy
 If you find this project useful, you can support its development:
 
 <a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
+### Automatic watering (#219)
+
+Open a selected zone in the editor or add optional per-zone helpers in YAML.
+
+```yaml
+zones:
+  - entity: switch.vanne_arrosage_balcon
+    irrigation:
+      winter_pause: input_boolean.pompe_rangee
+      decision: sensor.watering_reason
+      day_volume: sensor.water_today
+      day_minutes: sensor.minutes_today
+      cycle_volume: sensor.current_litres
+      cold_min: sensor.temperature_min_24h
+      last_rain: sensor.last_rain
+      battery: sensor.valve_battery
+      valve_fault: binary_sensor.valve_problem
+      rain_delay: sensor.rain_delay
+      cycle_count: counter.cycles
+```
+
+Use daily counters in litres and minutes which reset at midnight and provide Recorder daily maxima. Missing days leave the seven-day total blank. Winter pause blocks starts from the card while retaining Stop. It does not stop a running valve or change external automations. Make those automations check the same helper.

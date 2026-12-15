@@ -3,6 +3,9 @@
 // ---------------------------------------------------------------------------
 
 export const BASE_STYLE = `
+  .water-info { display:grid; gap:7px; padding: 4px 10px 12px; font-size:13px; overflow-wrap:anywhere; }
+  .water-info > button { justify-self:start; }
+  [data-action="winter"][aria-pressed="true"] { color:var(--gc-active); }
   :host { --gc-accent: #3f9b4f; --gc-ok: var(--success-color, #43a047); --gc-warn: var(--warning-color, #ffa600);
           --gc-crit: var(--error-color, #db4437); --gc-idle: var(--secondary-text-color, #9e9e9e); --gc-active: var(--info-color, #039be5);
           /* Text in a state color is mixed with the text color so that it reads at 4.5:1 at least. */

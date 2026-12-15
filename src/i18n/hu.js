@@ -1,5 +1,18 @@
 // STRINGS — "hu"; a missing key falls back to English.
 export default {
+  winter_pause: "Téli szünet",
+  decision: "Öntözési döntés",
+  day_volume: "Napi mennyiség (l)",
+  day_minutes: "Napi időtartam (perc)",
+  cycle_volume: "Aktuális mennyiség",
+  cold_min: "24 órás minimum",
+  last_rain: "Utolsó eső",
+  valve_fault: "Szelephiba",
+  rain_delay: "Halasztás eső miatt",
+  cycle_count: "Ciklusok",
+  daily_total: "Ma",
+  week_total: "7 nap",
+  frost: "Fagy",
   garden: "Kert",
   zones: "Öntözési zónák",
   plants: "Növények",
