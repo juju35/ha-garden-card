@@ -1,5 +1,18 @@
 // STRINGS — "lv"; a missing key falls back to English.
 export default {
+  winter_pause: "Ziemas pauze",
+  decision: "Laistīšanas lēmums",
+  day_volume: "Dienas tilpums (l)",
+  day_minutes: "Ilgums dienā (min)",
+  cycle_volume: "Pašreizējais tilpums",
+  cold_min: "24 stundu minimums",
+  last_rain: "Pēdējais lietus",
+  valve_fault: "Vārsta kļūme",
+  rain_delay: "Atlikšana lietus dēļ",
+  cycle_count: "Cikli",
+  daily_total: "Šodien",
+  week_total: "7 dienas",
+  frost: "Sals",
   garden: "Dārzs",
   zones: "Laistīšanas zonas",
   plants: "Augi",

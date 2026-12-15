@@ -1,5 +1,18 @@
 // STRINGS — "sv"; a missing key falls back to English.
 export default {
+  winter_pause: "Vinterpaus",
+  decision: "Bevattningsbeslut",
+  day_volume: "Dygnsvolym (L)",
+  day_minutes: "Tid per dygn (min)",
+  cycle_volume: "Aktuell volym",
+  cold_min: "Lägst under 24 h",
+  last_rain: "Senaste regn",
+  valve_fault: "Ventilfel",
+  rain_delay: "Regnfördröjning",
+  cycle_count: "Cykler",
+  daily_total: "I dag",
+  week_total: "7 dagar",
+  frost: "Frost",
   garden: "Trädgård",
   zones: "Bevattningszoner",
   plants: "Växter",

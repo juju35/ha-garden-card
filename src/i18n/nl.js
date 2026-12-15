@@ -1,5 +1,18 @@
 // STRINGS — "nl"; a missing key falls back to English.
 export default {
+  winter_pause: "Winterpauze",
+  decision: "Besluit over bewatering",
+  day_volume: "Dagvolume (L)",
+  day_minutes: "Duur per dag (min)",
+  cycle_volume: "Huidig volume",
+  cold_min: "Minimum in 24 uur",
+  last_rain: "Laatste regen",
+  valve_fault: "Klepstoring",
+  rain_delay: "Regenuitstel",
+  cycle_count: "Cycli",
+  daily_total: "Vandaag",
+  week_total: "7 dagen",
+  frost: "Vorst",
   garden: "Tuin",
   zones: "Beregeningszones",
   plants: "Planten",

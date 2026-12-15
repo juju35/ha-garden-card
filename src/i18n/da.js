@@ -1,5 +1,18 @@
 // STRINGS — "da"; a missing key falls back to English.
 export default {
+  winter_pause: "Vinterpause",
+  decision: "Vandingsbeslutning",
+  day_volume: "Dagens mængde (L)",
+  day_minutes: "Varighed i dag (min)",
+  cycle_volume: "Aktuel mængde",
+  cold_min: "Minimum i 24 timer",
+  last_rain: "Seneste regn",
+  valve_fault: "Ventilfejl",
+  rain_delay: "Regnpause",
+  cycle_count: "Cyklusser",
+  daily_total: "I dag",
+  week_total: "7 dage",
+  frost: "Frost",
   garden: "Have",
   zones: "Vandingszoner",
   plants: "Planter",

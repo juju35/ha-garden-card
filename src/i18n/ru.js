@@ -1,5 +1,18 @@
 // STRINGS — "ru"; a missing key falls back to English.
 export default {
+  winter_pause: "Зимняя пауза",
+  decision: "Решение о поливе",
+  day_volume: "Объём за день (л)",
+  day_minutes: "Время за день (мин)",
+  cycle_volume: "Текущий объём",
+  cold_min: "Минимум за сутки",
+  last_rain: "Последний дождь",
+  valve_fault: "Неисправность клапана",
+  rain_delay: "Отсрочка из-за дождя",
+  cycle_count: "Циклы",
+  daily_total: "Сегодня",
+  week_total: "7 дней",
+  frost: "Заморозки",
   garden: "Сад",
   zones: "Зоны полива",
   plants: "Растения",

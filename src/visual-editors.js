@@ -30,10 +30,13 @@ export const LANGUAGES = [
 ];
 
 // Config → form data: the zone and plant lists are edited as entity / device lists, the rest as is.
+const waterFields = "winter_pause decision day_volume day_minutes cycle_volume cold_min last_rain valve_fault rain_delay cycle_count battery".split(" ");
+const waterGroup = (id) => "watering_" + id.replace(".", "_");
 export const toForm = (config) => {
   const data = { ...config };
   const zones = asList(config.zones);
   data.zone_entities = zones.map((z) => (typeof z === "string" ? z : z?.entity)).filter(Boolean);
+  for (const z of zones) if (z?.irrigation) data[waterGroup(z.entity)] = { ...z.irrigation };
   const plants = asList(config.plants);
   data.plant_entities = plants.map((p) => (typeof p === "string" && domainOf(p) === "plant" ? p : p?.entity)).filter(Boolean);
   data.plant_devices = plants.map((p) => (typeof p === "string" && domainOf(p) !== "plant" ? p : p?.device)).filter(Boolean);
@@ -47,7 +50,17 @@ export const toForm = (config) => {
 export const fromForm = (value, previous) => {
   const config = { ...value };
   const keep = (list, id, key) => asList(list).find((x) => x && typeof x === "object" && x[key] === id) || id;
-  const zones = asList(value.zone_entities).map((id) => keep(previous.zones, id, "entity"));
+  const zones = asList(value.zone_entities).map((id) => {
+    const old = keep(previous.zones, id, "entity");
+    const fields = value[waterGroup(id)];
+    if (!fields) return old;
+    const irrigation = Object.fromEntries(Object.entries(fields).filter(([k, v]) => waterFields.includes(k) && v));
+    const zone = typeof old === "string" ? { entity: id } : { ...old };
+    if (Object.keys(irrigation).length) zone.irrigation = irrigation;
+    else delete zone.irrigation;
+    return Object.keys(zone).length === 1 ? id : zone;
+  });
+  for (const key of Object.keys(config)) if (key.startsWith("watering_switch_") || key.startsWith("watering_valve_")) delete config[key];
   // Plants made of sensors in YAML (no `entity`, no `device`) have no field in the form: kept as they are.
   const bySensors = asList(previous.plants).filter((p) => p && typeof p === "object" && !p.entity && !p.device);
   const plants = [
@@ -86,6 +99,10 @@ export class GardenEditorBase extends HTMLElement {
     return [
       { name: "title", selector: { text: {} } },
       { name: "zone_entities", selector: { entity: { multiple: true, domain: ["valve", "switch"] } } },
+      ...toForm(this._config).zone_entities.map((id) => ({
+        type: "expandable", name: waterGroup(id), title: this._hass?.states?.[id]?.attributes?.friendly_name || id,
+        schema: waterFields.map((name) => ({ name, selector: { entity: { domain: name === "winter_pause" ? ["switch", "input_boolean"] : ["sensor", "binary_sensor", "input_text", "input_datetime", "counter"] } } })),
+      })),
       { name: "plant_entities", selector: { entity: { multiple: true, domain: "plant" } } },
       { name: "plant_devices", selector: { device: { multiple: true, entity: { domain: "sensor", device_class: "moisture" } } } },
       { name: "moisture_sensors", selector: { entity: { multiple: true, domain: "sensor", device_class: "moisture" } } },

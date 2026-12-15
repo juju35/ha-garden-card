@@ -592,3 +592,16 @@ test("charter: no filled button, outlined primary and active ones, tiles with a 
   }
   assert.match(rule(".plant"), /border-radius: 10px/);
 });
+
+test("#219 winter pause prevents new runs including a pending duration dialog", async () => {
+  const config = { zones: [{ entity: "switch.haie", irrigation: { winter_pause: "input_boolean.winter", decision: "sensor.reason" } }] };
+  const { card, hass, html } = await mount(config, { extraStates: { "input_boolean.winter": {state:"on",attributes:{}}, "sensor.reason": {state:"dry",attributes:{}} } });
+  assert.match(html(), /data-action="winter"/);
+  assert.doesNotMatch(html(), /data-action="start" data-entity="switch.haie"/);
+  hass.calls.length = 0;
+  card._startZone(card._model.zones[0], 10);
+  assert.equal(hass.calls.length, 0);
+  assert.equal(card._waterInfo(card._model.zones[0]).includes("dry"), false);
+  hass.states["input_boolean.winter"].state = "off";
+  assert.match(card._waterInfo(card._model.zones[0]), /dry/);
+});

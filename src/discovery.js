@@ -84,6 +84,7 @@ export const buildZone = (hass, item, entry, siblings, single) => {
     entity: id,
     name: nameOf(hass, id, cfg.name),
     platform,
+    irrigation: cfg.irrigation || {},
     script: cfg.script,
     duration: Number(cfg.duration) || null,
     remaining: cfg.remaining ?? pick(hass, list, "sensor", /remain|time_left|left_time|valve_closing|closing|end_time/),

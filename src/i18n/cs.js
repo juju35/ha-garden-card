@@ -1,5 +1,18 @@
 // STRINGS — "cs"; a missing key falls back to English.
 export default {
+  winter_pause: "Zimní přestávka",
+  decision: "Rozhodnutí o závlaze",
+  day_volume: "Denní objem (l)",
+  day_minutes: "Denní doba (min)",
+  cycle_volume: "Aktuální objem",
+  cold_min: "Minimum za 24 h",
+  last_rain: "Poslední déšť",
+  valve_fault: "Porucha ventilu",
+  rain_delay: "Odklad kvůli dešti",
+  cycle_count: "Cykly",
+  daily_total: "Dnes",
+  week_total: "7 dní",
+  frost: "Mráz",
   garden: "Zahrada",
   zones: "Zóny zavlažování",
   plants: "Rostliny",

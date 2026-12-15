@@ -1,5 +1,18 @@
 // STRINGS — "ro"; a missing key falls back to English.
 export default {
+  winter_pause: "Pauză de iarnă",
+  decision: "Decizie de udare",
+  day_volume: "Volum zilnic (L)",
+  day_minutes: "Durată zilnică (min)",
+  cycle_volume: "Volum curent",
+  cold_min: "Minima în 24 de ore",
+  last_rain: "Ultima ploaie",
+  valve_fault: "Defecțiune vană",
+  rain_delay: "Amânare din cauza ploii",
+  cycle_count: "Cicluri",
+  daily_total: "Astăzi",
+  week_total: "7 zile",
+  frost: "Îngheț",
   garden: "Grădină",
   zones: "Zone de irigare",
   plants: "Plante",
