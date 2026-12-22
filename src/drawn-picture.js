@@ -95,34 +95,91 @@ export const gardenSvg = (activity = null, night = false) => {
 };
 
 // ---------------------------------------------------------------------------
-// The illustrated header: a 90 px banner, the title on the sky at its left, a garden scene at its right (hills, a
-// house and a tree behind the card's own drawn garden above) and a 10 px lawn strip edge to edge at the bottom.
+// The illustrated header: a 90 px banner, the title on the sky at its left, the kitchen garden at its right (hills, a wooden
+// shed, tomato plants, the sprinkler) and a 10 px lawn strip edge to edge at the bottom.
 // Day or night: forced by `illustration_theme`, else Home Assistant's dark theme alone (a light theme keeps the day picture after sunset).
 // ---------------------------------------------------------------------------
 
-export const GC_STARS = [
-  [10, 8],
-  [40, 20],
-  [100, 6],
-  [130, 26],
-  [170, 10],
-  [190, 30],
-  [86, 30],
-];
+export const GC_STARS = [[212, 10, 0.6], [224, 28, 0.5], [251, 8, 0.9], [279, 24, 0.6], [305, 7, 0.7], [338, 30, 0.6], [362, 34, 0.5], [386, 8, 0.8], [420, 34, 0.6]];
 
-// The scene's backdrop (200 × 80, drawn to the right edge, the lawn strip under it). No id: nothing to keep apart
-// between cards on one page. The garden itself is the card's own picture (gardenSvg), set over it.
-export const gcSceneSvg = (night) => {
-  const c = (day, dark) => (night ? dark : day);
-  const cloud = (x, y, k, i) =>
-    `<g transform="translate(${x} ${y}) scale(${k})"><path class="gc-cloud${i ? " gc-slow" : ""}" d="M-14,4 C-17,4 -18,0 -14.5,-1 C-14,-5 -8,-6 -6,-3 C-4,-8 4,-8 5,-2 C9,-3 12,0 10,4 Z"/></g>`;
-  const sky = night
-    ? `${GC_STARS.map(([x, y], i) => `<circle class="gc-star${i % 3 ? "" : " tw"}" cx="${x}" cy="${y}" r=".7"/>`).join("")}<path class="gc-moon" d="M70 9.4a6.4 6.4 0 1 0 5.6 9.6 5.2 5.2 0 1 1-5.6-9.6Z"/>`
+// The sun or the moon, and a cloud: flat, without ids, so that two cards on a page never share one.
+const skyCloud = (x, y, s, night, grey = false) =>
+  `<g transform="translate(${x} ${y}) scale(${s})"><g fill="${grey ? (night ? "#46566d" : "#8b9aab") : night ? "#53678a" : "#fff"}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g>` +
+  `<path d="M-22 5q3 2.6 6 2.6h42q3 0 4.4 -2.8M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" fill="none" stroke="${grey ? (night ? "#2c394e" : "#66778b") : night ? "#33456a" : "#b7cfe6"}" stroke-width="1.5" stroke-linecap="round" opacity=".8"/></g>`;
+// The sun or the moon at (x, y).
+const skyOrb = (x, y, night) =>
+  night
+    ? `<circle cx="${x}" cy="${y}" r="13" fill="#dfe8ff" opacity=".16"/><circle cx="${x}" cy="${y}" r="6" fill="#f1ecd2"/><circle cx="${x - 2}" cy="${y - 1.5}" r="1.4" fill="#d6cfae"/><circle cx="${x + 2}" cy="${y + 1.6}" r="1.7" fill="#d6cfae"/>`
+    : `<circle cx="${x}" cy="${y}" r="14" fill="#ffd257" opacity=".28"/><circle cx="${x}" cy="${y}" r="7.5" fill="#ffb91f"/><circle cx="${x - 2}" cy="${y - 2}" r="3.4" fill="#ffd96a" opacity=".8"/>`;
+
+// The scene, 230 × 80 (x 200 to 430), for an activity: "watering" (the sprinkler sprays, the plants sway), "rain" (dark
+// clouds, drops), "thirsty" (a burning sun, wilted plants, a water sign) or null (at rest). No id: nothing to keep apart
+// between cards on one page.
+export const gcSceneSvg = (night, activity = null) => {
+  const k = (day, dark) => (night ? dark : day);
+  const rain = activity === "rain";
+  const thirsty = activity === "thirsty";
+  const watering = activity === "watering";
+  const stars = night && !rain ? GC_STARS.map(([x, y, r], i) => `<circle class="gc-star${i % 3 ? "" : " tw"}" cx="${x}" cy="${y}" r="${r}"/>`).join("") : "";
+  const cloud = (x, y, z, slow = false) => `<g class="gc-cloud${slow ? " gc-slow" : ""}">${skyCloud(x, y, z, night, rain)}</g>`;
+  const rays = Array.from({ length: 8 }, (_, i) => `<path d="M376 5V1" transform="rotate(${i * 45} 376 19)"/>`).join("");
+  const sky = rain
+    ? cloud(254, 18, 1.1) + cloud(334, 17, 1.2, true) + cloud(394, 20, 1.3)
+    : `${thirsty && !night ? `<circle class="gc-glow" cx="376" cy="19" r="21" fill="#ff7a1a"/><g class="gc-rays" stroke="#ff9d2e" stroke-width="2.4" stroke-linecap="round">${rays}</g><circle cx="376" cy="19" r="9.5" fill="#ff8a1f"/>` : skyOrb(376, 18, night)}${cloud(256, 18, 0.75)}${cloud(336, 14, 0.5, true)}`;
+  const leaf = thirsty ? k("#b59a3a", "#8a7a3a") : k("#3f9a3c", "#3a8a55");
+  const plant = (_, i) => {
+    const x = 330 + i * 13;
+    const unripe = (3 - (i % 3)) % 3;
+    const fruits = [[-4, 68], [4, 63], [-3, 58]].map(([dx, y], j) => `<circle cx="${x + dx}" cy="${y}" r="2.3" fill="${j === unripe ? "#ffa63d" : "#ef4b3a"}"/>`).join("");
+    return `<path d="M${x} 76V48" stroke="${k("#b89a6a", "#8b7a60")}" stroke-width="1.2" stroke-linecap="round"/><g class="gc-plant p${i % 3}"><path d="M${x} 75V52M${x} 70q-6 -1 -7 -6M${x} 66q6 -1 7 -6M${x} 60q-5 -1 -6 -5M${x} 57q5 -1 6 -5" stroke="${leaf}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${fruits}</g>`;
+  };
+  const drops = rain
+    ? `<g stroke="${k("#3f8fd0", "#8fb8e6")}" stroke-width="1.4" stroke-linecap="round">${Array.from({ length: 22 }, (_, i) => `<path class="gc-drop d${i % 4}" d="M${222 + ((i * 37) % 206)} ${34 + ((i * 17) % 30)}l-2.5 7"/>`).join("")}</g>`
     : "";
-  return `<svg class="gc-scene" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">${sky}${cloud(40, 14, 1, 0)}${cloud(150, 22, 0.7, 1)}
-    <path d="M0,80 C30,70 60,64 100,66 C140,68 170,60 200,62 L200,80Z" fill="${c("#a7d39f", "#1d3a4a")}"/>
-    <g transform="translate(20 50)"><rect width="34" height="22" fill="${c("#f3e6d3", "#2a3646")}"/><path d="M-3 1 L17 -12 L37 1Z" fill="${c("#c0603a", "#3a2a2a")}"/><rect class="gc-window" x="5" y="7" width="7" height="6" fill="${c("#86b9de", "#ffcf6e")}"/><rect x="21" y="9" width="6" height="13" fill="${c("#8a5a3a", "#1c2530")}"/></g>
-    <path d="M0,80 C40,74 90,75 200,72 L200,80Z" fill="${c("#86c27f", "#17303d")}"/><circle cx="72" cy="56" r="9" fill="${c("#5aa83d", "#1a3a2a")}"/><rect x="71" y="62" width="2" height="12" fill="#6b4a2a"/></svg>`;
+  // At rest the sprinkler is down in the lawn.
+  const top = watering ? 70 : 76;
+  const sprinkler = `<path d="M408 80V${top}M404 ${top}h8" stroke="${k("#4a5563", "#8b98a8")}" stroke-width="2.6" fill="none" stroke-linecap="round"/>${
+    watering
+      ? `<g stroke="${k("#2f9fe8", "#8fd0ff")}" stroke-width="2" stroke-linecap="round" fill="none"><path class="gc-spray" d="M408 68Q396 40 376 52"/><path class="gc-spray" d="M408 68Q400 34 388 40"/><path class="gc-spray" d="M408 68Q414 40 428 46"/><path class="gc-spray" d="M408 68Q412 52 426 62"/></g>`
+      : ""
+  }`;
+  return `<svg class="gc-scene ${activity ?? "rest"}" viewBox="200 0 230 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">${stars}${sky}
+    <path d="M0 74Q70 62 140 68T268 56T372 58T430 52V90H0Z" fill="${k("#b2daa4", "#214250")}"/>
+    <path d="M0 82Q110 74 200 76T330 70T430 73V90H0Z" fill="${k("#85c366", "#1e4536")}"/>
+    <g transform="translate(214 80) scale(1.2)" fill="${k("#73b22f", "#2b5539")}"><circle cx="-6" cy="-3.5" r="4.5"/><circle cx="0" cy="-6" r="5.5"/><circle cx="6.5" cy="-4" r="5"/><rect x="-10.5" y="-4" width="22" height="4" rx="2"/></g>
+    <g transform="translate(234 80) scale(1.2)" fill="${k("#73b22f", "#2b5539")}"><circle cx="-6" cy="-3.5" r="4.5"/><circle cx="0" cy="-6" r="5.5"/><circle cx="6.5" cy="-4" r="5"/><rect x="-10.5" y="-4" width="22" height="4" rx="2"/></g>
+    <g transform="translate(254 80) scale(1.2)" fill="${k("#73b22f", "#2b5539")}"><circle cx="-6" cy="-3.5" r="4.5"/><circle cx="0" cy="-6" r="5.5"/><circle cx="6.5" cy="-4" r="5"/><rect x="-10.5" y="-4" width="22" height="4" rx="2"/></g>
+    <rect x="266" y="44" width="40" height="36" fill="${k("#b97944", "#6b442a")}"/>
+    <path d="M274 44v36M282 44v36M290 44v36M298 44v36" stroke="${k("#8a5428", "#432a1a")}" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M260 46L286 26L312 46Z" fill="${k("#4f9b78", "#3b6b55")}"/>
+    <path d="M286 26L312 46H305L283 29Z" fill="${k("#3b7f60", "#2c5443")}"/>
+    <rect x="279" y="55" width="14" height="25" fill="${k("#6fa3c7", "#4b6b84")}" rx="1"/>
+    <rect x="296" y="53" width="7" height="8" fill="${k("#bfe2f7", "#ffd86b")}" rx="0.6" stroke="#fff" stroke-width="1.4"/>
+    <path d="M299.5 53V61M296 57H303" stroke="#fff" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="290" cy="68" r="1" fill="#ffe27a"/>
+    <path d="M314 80V56M311 62h6" stroke="${k("#9a7650", "#8b98a8")}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M311 56v-5M314 56v-5M317 56v-5M311 56h6" stroke="#8b98a8" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M322 80h66v-5q-33 -5 -66 0Z" fill="${k("#7a5236", "#3b2a20")}"/>
+    ${Array.from({ length: 5 }, plant).join("")}
+    ${sprinkler}${drops}
+    ${thirsty ? `<g transform="translate(320 30)"><path d="M-13 -9H13a3 3 0 0 1 3 3V6a3 3 0 0 1 -3 3H3l-3 5l-3 -5H-13a3 3 0 0 1 -3 -3V-6a3 3 0 0 1 3 -3Z" fill="#fff" stroke="#e8890c" stroke-width="1.2"/><g transform="translate(-6 0) scale(1.25)"><path d="M0 -4q4.5 5.5 0 8q-4.5 -2.5 0 -8" fill="#3fa7ff"/></g><text x="6" y="4.5" text-anchor="middle" font-size="11" font-weight="700" fill="#d9640c">!</text></g>` : ""}</svg>`;
+};
+
+// The picture fades in right of the header's text, whatever its length and the card's width: --sf0 and --sf1 are where
+// the fade starts and ends in the picture. `limit`: the share of the picture the text may cover at most.
+export const fitScene = (root, text, limit) => {
+  const banner = root?.querySelector?.(".banner");
+  const box = banner?.querySelector?.(".gc-scene")?.getBoundingClientRect?.();
+  if (!box?.width || !banner.style?.setProperty) return;
+  let end = 0;
+  for (const n of banner.querySelectorAll(text)) {
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    end = Math.max(end, Math.min(n.getBoundingClientRect().right, range.getBoundingClientRect().right));
+  }
+  const from = Math.round(Math.min(Math.max(end - box.left - 4, 0), box.width * limit));
+  banner.style.setProperty("--sf0", `${from}px`);
+  banner.style.setProperty("--sf1", `${from + Math.round(box.width * 0.15)}px`);
 };
 
 export const gcIsNight = (hass, config) => {

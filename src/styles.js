@@ -109,7 +109,7 @@ export const BASE_STYLE = `
   }
 `;
 
-// The illustrated header (see gcSceneSvg): the scene is 200 × 80 (at most 46 % of the card's width), the lawn strip
+// The illustrated header (see gcSceneSvg): the scene is 230 × 80 and fades in after the titles, the lawn strip
 // 10 px under it, the icon and the titles on the sky at its left.
 export const BANNER_STYLE = `
   .banner { position: relative; overflow: hidden; height: 90px; color: #10283f; --gc-ground: 10px;
@@ -117,23 +117,28 @@ export const BANNER_STYLE = `
   .banner.night { color: #fff; background: linear-gradient(90deg, #1b2f52 0%, #15284a 36%, #0f1f3d 72%, #0a1830 100%); }
   .gc-ground { position: absolute; left: 0; right: 0; bottom: 0; height: var(--gc-ground);
                background: repeating-linear-gradient(90deg, #5aa83d 0 22px, #6cbb4c 22px 44px); }
+  .banner:has(.gc-scene.thirsty) .gc-ground { background: repeating-linear-gradient(90deg, #b9a548 0 22px, #cbb85c 22px 44px); }
   .night .gc-ground { background: repeating-linear-gradient(90deg, #1f4a2a 0 22px, #245433 22px 44px); }
+  .banner.night:has(.gc-scene.thirsty) .gc-ground { background: repeating-linear-gradient(90deg, #4a4222 0 22px, #554c2a 22px 44px); }
   /* The scene leaves the title row room for the title and its pill (at least 250 px of the card); with the detail
      button in the corner, it stands lower and smaller, under the button. */
   .banner { --gc-stage-w: min(200px, 46%, max(40%, 100% - 250px)); }
   .banner:has(> .zoom) { --gc-stage-w: min(135px, 40%); }
-  .gc-stage { position: absolute; right: 0; bottom: var(--gc-ground); width: var(--gc-stage-w); aspect-ratio: 5 / 2; }
-  .gc-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .gc-cloud { fill: #fff; opacity: .92; animation: gc-drift 4s ease-in-out infinite alternate; }
+  .gc-stage { position: absolute; right: 0; bottom: var(--gc-ground); width: 230px; height: 80px; }
+  .gc-scene { display: block; width: 100%; height: 100%; overflow: hidden;
+              -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }
+  .gc-cloud { animation: gc-drift 4s ease-in-out infinite alternate; }
   .gc-cloud.gc-slow { animation-duration: 5.5s; animation-delay: -2s; }
-  .night .gc-cloud { opacity: .1; }
   .gc-star { fill: #fff; opacity: .8; }
   .gc-star.tw { animation: gc-twinkle 3.2s ease-in-out infinite alternate; }
-  .gc-moon { fill: #f3eed2; }
-  .night .gc-window { filter: drop-shadow(0 0 1.4px #ffb347); }
-  /* The card's drawn garden (160 × 120), its lawn on the strip at the right of the scene. */
-  .gc-art { position: absolute; left: 47.7%; width: 50.3%; bottom: -3.1%; aspect-ratio: 4 / 3; }
-  .gc-art img { display: block; width: 100%; height: 100%; }
+  .gc-plant { transform-box: fill-box; transform-origin: 50% 100%; }
+  :is(.watering, .rain) > .gc-plant { animation: gc-sway 1.6s ease-in-out infinite alternate; }
+  .thirsty > .gc-plant { animation: gc-wilt 3s ease-in-out infinite; }
+  .gc-plant.p1 { animation-delay: -.5s !important; } .gc-plant.p2 { animation-delay: -1s !important; }
+  .gc-spray { stroke-dasharray: .1 5; animation: gc-spray .7s linear infinite; }
+  .gc-drop { animation: gc-fall 1.1s linear infinite; } .gc-drop.d1 { animation-delay: -.28s; } .gc-drop.d2 { animation-delay: -.55s; } .gc-drop.d3 { animation-delay: -.83s; }
+  .gc-rays { transform-box: fill-box; transform-origin: center; animation: gc-turn 12s linear infinite; }
+  .gc-glow { opacity: .25; animation: gc-heat 1.8s ease-in-out infinite; }
   .htext { position: absolute; left: 12px; top: 6px; bottom: calc(var(--gc-ground) + 4px); right: calc(var(--gc-stage-w) + 4px);
            display: flex; align-items: center; gap: 10px; min-width: 0; }
   .htext .titles { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 1px; container: gc-titles / inline-size; }
@@ -161,11 +166,18 @@ export const BANNER_STYLE = `
   .titles.below .trow { display: contents; } .banner .titles.below .chip { grid-row: 3; justify-self: start; max-width: 100%; margin-top: 3px; margin-left: 0; }
   .titles.below .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .banner .titles.dot-only .chip { padding: 4px; } .banner .titles.dot-only .chip-text { display: none; }
+  @keyframes gc-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  @keyframes gc-wilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg) scaleY(.93); } }
+  @keyframes gc-spray { to { stroke-dashoffset: -10.2; } }
+  @keyframes gc-fall { from { transform: translate(3px, -9px); opacity: 0; } 25%, 80% { opacity: .8; } to { transform: translate(-4px, 11px); opacity: 0; } }
+  @keyframes gc-turn { to { transform: rotate(360deg); } }
+  @keyframes gc-heat { 0%, 100% { opacity: .18; } 50% { opacity: .38; } }
   @keyframes gc-drift { to { transform: translateX(4px); } }
   @keyframes gc-twinkle { from { opacity: .35; } to { opacity: 1; } }
+  @container gc-card (max-width: 330px) { .gc-stage { width: 172px; height: 60px; } }
   /* Narrow card: no room for the scene beside the title, the sky and the lawn stay. */
   @container gc-card (max-width: 270px) { .gc-stage { display: none; } .htext { right: 34px; } }
-  @media (prefers-reduced-motion: reduce) { .gc-cloud, .gc-star { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .gc-stage * { animation: none !important; } }
 `;
 
 // Popup (duration to water a zone) at the top of the card, over a backdrop: it stays in view on a long card.
