@@ -2,7 +2,7 @@
 // Cards
 // ---------------------------------------------------------------------------
 import { DEFAULT_COLLAPSED, ICONS, PLATFORMS, PRESETS, RAINY, READINGS, THRESHOLDS, UNITS } from "./core.js";
-import { gardenSvg, gcIsNight, gcSceneSvg } from "./drawn-picture.js";
+import { fitScene, gardenSvg, gcIsNight, gcSceneSvg } from "./drawn-picture.js";
 import { asList, clamp, domainOf, esc, fmtCountdown, fmtNum, fmtReading, fmtWhen, intlLocale, levelClass, levelOf, moreInfo, num, parseLocal, posOf, rainOutlook, svgIcon, t, timeOf, unitMs, valid } from "./helpers.js";
 import { RUNS, nameOf, refreshPlants, resolve, swvPayload } from "./discovery.js";
 import { morph, textWidth } from "./dom-patching.js";
@@ -187,6 +187,7 @@ export class GardenCard extends HTMLElement {
       t.classList.add("dot-only");
       if (title + chip.getBoundingClientRect().width <= room) t.classList.remove("below");
     }
+    fitScene(this.shadowRoot, ".htext :is(.name, .sub, .chip)", 0.5);
   }
 
   disconnectedCallback() {
@@ -724,14 +725,11 @@ export class GardenCard extends HTMLElement {
     return `<div class="picture${target ? " clickable" : ""}"${moreInfo(target)} aria-label="${esc(this._config.title || this._t("garden"))}"><img src="${gardenSvg(act)}" alt=""></div>`;
   }
 
-  // The banner's scene: the backdrop and, over it, the drawn garden of the current activity.
+  // The banner's scene: the kitchen garden, at what goes on (the current activity).
   _stage(sum, night) {
     const act = this._activity(sum);
     const target = this._pictureTarget(sum, act);
-    return `<div class="gc-stage${target ? " clickable" : ""}"${moreInfo(target)} aria-label="${esc(this._config.title || this._t("garden"))}">${gcSceneSvg(night)}<div class="gc-art"><img src="${gardenSvg(
-      act,
-      night,
-    )}" alt=""></div></div>`;
+    return `<div class="gc-stage${target ? " clickable" : ""}"${moreInfo(target)} aria-label="${esc(this._config.title || this._t("garden"))}">${gcSceneSvg(night, act)}</div>`;
   }
 
   // Info lines next to the picture: the rain suggestion, the next watering, the plants.

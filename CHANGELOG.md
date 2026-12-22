@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn as a kitchen garden: a wooden shed, five tomato plants on their stakes and the sprinkler in front of the hills, day and night.
+- It follows what goes on, larger than before: the sprinkler sprays and the plants sway while watering, dark clouds and drops when it rains, a burning sun, wilted plants, a yellow lawn and a water sign when a plant is thirsty. A tap on it still opens the same details.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.5.0 - 2026-12-15
 
 ### Features
