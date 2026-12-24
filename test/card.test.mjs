@@ -295,12 +295,12 @@ test("a thirsty plant: red gauge and chip, pulsing drop, and the thirsty garden 
   assert.match(html(), /Tomatoes: Needs water/);
   assert.match(html(), /class="thirst"/);
   assert.match(html(), /<div class="gauge crit/);
-  assert.match(html(), /class="gc-scene thirsty"/);
+  assert.match(html(), /class="scene gc-scene thirsty"/);
 });
 
 test("the picture follows what goes on: watering, rain, thirsty", async () => {
-  assert.match((await mount()).html(), /class="gc-scene watering"[\s\S]*class="gc-spray"/);
-  assert.match((await mount({}, { overrides: raining })).html(), /class="gc-scene rain"[\s\S]*class="gc-drop/);
+  assert.match((await mount()).html(), /class="scene gc-scene watering"[\s\S]*class="gc-spray"/);
+  assert.match((await mount({}, { overrides: raining })).html(), /class="scene gc-scene rain"[\s\S]*class="gc-drop/);
   // The classic header keeps its picture in the card's body.
   assert.ok((await mount({ illustration: false })).html().includes(gc.gardenSvg("watering")));
   for (const a of ["watering", "rain", "thirsty"]) assert.match(decodeURIComponent(gc.gardenSvg(a)), /@keyframes/, a);

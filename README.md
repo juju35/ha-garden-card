@@ -37,7 +37,7 @@ Zones, plants, soil sensors and the weather entity are **discovered automaticall
 
 - Two cards: a full **Garden Card** (`custom:garden-card`) and a compact **Garden Mini Card** (`custom:garden-mini-card`)
 - Drawn garden (lawn, pop-up sprinkler, potted plant, sky) animated by what goes on: the sprinkler sprays while a zone waters, a cloud rains when watering is not needed, the plant wilts under a burning sun when one of your plants is thirsty (see [Animations](#animations))
-- **Illustrated header** (90 px, full and mini card): the title on the sky at the left, the kitchen garden at the right (a wooden shed, tomato plants, the sprinkler) in front of the hills, on a lawn strip edge to edge; night picture (moon, stars, lit window) with a dark theme (a light theme keeps the day picture after sunset), or forced with `illustration_theme`; `illustration: false` brings back the classic header
+- **Illustrated header** (90 px, full and mini card): the title on the sky at the left, the sprinkler at the right, large, between its tomato plants, in front of the hills, on a lawn strip edge to edge: its jets reach them while it waters, a cloud does the work when rain is coming, the plants wilt under a burning sun and a drop is missing when one is thirsty, a tick when all is well; night picture (stars) with a dark theme (a light theme keeps the day picture after sunset), or forced with `illustration_theme`; `illustration: false` brings back the classic header
 - Header icon in a round badge, in the color of the garden's state (blue watering, red a plant needs water, orange a plant needs attention, grey at rest), and a status chip under the title
 - **Watering zones**: state, next run, soil moisture of the zone, and while it waters a ring that counts down second by second with water spraying from the zone's icon; **Start** opens a popup at the top of the card to pick the duration (presets 5 to 60 min, or minute by minute) whenever the zone can be given one (see [Starting a zone](#starting-a-zone)), **Stop** ends the run
 - Each integration is started its own way (Rain Bird, Rachio and B-hyve services in minutes, Gardena smart system and OpenSprinkler in seconds, Hydrawise on its watering sensor, the watering duration number of LinkTap and Gardena Bluetooth, the timed run of a SONOFF SWV valve on Zigbee2MQTT), or with a script of your own (see [Starting a zone](#starting-a-zone))
@@ -191,7 +191,7 @@ language: en
 | Option | Card | Default | Description |
 |---|---|---|---|
 | `title` | both | Garden | Card title |
-| `illustration` | both | `true` | Illustrated header: the animated garden scene on a 90 px banner with its lawn strip; `false` for the classic header (and the garden picture in the card's body) |
+| `illustration` | both | `true` | Illustrated header: the animated sprinkler and its plants on a 90 px banner with its lawn strip; `false` for the classic header (and the garden picture in the card's body) |
 | `illustration_theme` | both | `auto` | Day or night picture of the header: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_title` | both | `true` | Show the title in the header |
 | `show_subtitle` | both | `true` | Show the subtitle (next watering, or the number of zones and plants) |

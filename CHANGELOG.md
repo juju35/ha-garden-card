@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0 - 2026-12-24
+
+### Features
+
+- The header puts the watering first: a large sprinkler between its tomato plants, whose jets reach them while it waters, in
+  front of quiet hills. It was a small one next to a wooden shed.
+- A thirsty plant: the plants wilt, the soil cracks and a missing drop is drawn above the sprinkler. All well: a tick.
+
+### Fixes
+
+- The picture fades where the text begins, so that a long title or status stays readable over it.
+
 ## 1.6.0 - 2026-12-22
 
 ### Features

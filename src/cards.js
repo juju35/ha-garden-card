@@ -2,7 +2,9 @@
 // Cards
 // ---------------------------------------------------------------------------
 import { DEFAULT_COLLAPSED, ICONS, PLATFORMS, PRESETS, RAINY, READINGS, THRESHOLDS, UNITS } from "./core.js";
-import { fitScene, gardenSvg, gcIsNight, gcSceneSvg } from "./drawn-picture.js";
+import { gardenSvg, gcIsNight } from "./drawn-picture.js";
+import { bannerScene, fitScene } from "./scene-banner.js";
+import { sprinklerScene } from "./scene-garden.js";
 import { asList, clamp, domainOf, esc, fmtCountdown, fmtNum, fmtReading, fmtWhen, intlLocale, levelClass, levelOf, moreInfo, num, parseLocal, posOf, rainOutlook, svgIcon, t, timeOf, unitMs, valid } from "./helpers.js";
 import { RUNS, nameOf, refreshPlants, resolve, swvPayload } from "./discovery.js";
 import { morph, textWidth } from "./dom-patching.js";
@@ -178,8 +180,8 @@ export class GardenCard extends HTMLElement {
       if (title + chip.getBoundingClientRect().width <= room) continue;
       t.classList.add("below");
       const banner = t.closest(".banner");
-      const ground = banner.querySelector(".gc-ground");
-      const floor = ground ? ground.getBoundingClientRect().top : banner.getBoundingClientRect().bottom;
+      // The lawn takes the last 10 px.
+      const floor = banner.getBoundingClientRect().bottom - 10;
       const box = t.getBoundingClientRect();
       const tx = chip.querySelector(".chip-text");
       const whole = !tx || tx.scrollWidth <= tx.clientWidth + 0.5;
@@ -657,7 +659,6 @@ export class GardenCard extends HTMLElement {
       const night = gcIsNight(this._hass, c);
       return `
       <div class="banner${night ? " night" : ""}">
-        <div class="gc-ground"></div>
         ${this._stage(sum, night)}
         <div class="htext">${badge}${titles}</div>
         ${this._zoomButton()}
@@ -725,11 +726,13 @@ export class GardenCard extends HTMLElement {
     return `<div class="picture${target ? " clickable" : ""}"${moreInfo(target)} aria-label="${esc(this._config.title || this._t("garden"))}"><img src="${gardenSvg(act)}" alt=""></div>`;
   }
 
-  // The banner's scene: the kitchen garden, at what goes on (the current activity).
+  // The banner's scene: the sprinkler and its plants, at what goes on (the current activity).
   _stage(sum, night) {
     const act = this._activity(sum);
+    const look = { activity: act, fine: !act && sum.status?.cls === "ok" };
+    const scene = bannerScene({ night, state: look, draw: (k) => sprinklerScene(k, look), cls: `gc-scene ${act ?? "rest"}` });
     const target = this._pictureTarget(sum, act);
-    return `<div class="gc-stage${target ? " clickable" : ""}"${moreInfo(target)} aria-label="${esc(this._config.title || this._t("garden"))}">${gcSceneSvg(night, act)}</div>`;
+    return `<div class="gc-stage${target ? " clickable" : ""}"${moreInfo(target)} aria-label="${esc(this._config.title || this._t("garden"))}">${scene}</div>`;
   }
 
   // Info lines next to the picture: the rain suggestion, the next watering, the plants.

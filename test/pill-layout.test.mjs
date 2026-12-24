@@ -56,7 +56,7 @@ test("the banner's status pill: beside the whole title or under the subtitle, wh
         }
         const q = (s) => el.shadowRoot.querySelector(s);
         const banner = q(".banner").getBoundingClientRect();
-        const floor = q(".gc-ground").getBoundingClientRect().top;
+        const floor = q(".banner").getBoundingClientRect().bottom - 10;
         const pill = q(".banner .chip");
         const tx = pill?.querySelector(".chip-text");
         const nameEl = q(".htext .name");
