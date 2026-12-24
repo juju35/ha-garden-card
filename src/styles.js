@@ -164,7 +164,6 @@ export const BANNER_STYLE = `
   @keyframes gc-turn { to { transform: rotate(360deg); } }
   @keyframes gc-heat { 0%, 100% { opacity: .18; } 50% { opacity: .38; } }
   @keyframes gc-drift { to { transform: translateX(4px); } }
-  @keyframes gc-twinkle { from { opacity: .35; } to { opacity: 1; } }
   @container gc-card (max-width: 330px) { .banner { --sk: .7; } }
   @container gc-card (max-width: 420px) { .banner { --sk: .84; } }
   /* Narrow card: no room for the scene beside the title, the sky and the lawn stay. */
