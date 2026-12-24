@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------------------
 // Styles
 // ---------------------------------------------------------------------------
+import { SCENE_STYLES } from "./scene-banner.js";
 
 export const BASE_STYLE = `
   .water-info { display:grid; gap:7px; padding: 4px 10px 12px; font-size:13px; overflow-wrap:anywhere; }
@@ -112,30 +113,20 @@ export const BASE_STYLE = `
 // The illustrated header (see gcSceneSvg): the scene is 230 × 80 and fades in after the titles, the lawn strip
 // 10 px under it, the icon and the titles on the sky at its left.
 export const BANNER_STYLE = `
-  .banner { position: relative; overflow: hidden; height: 90px; color: #10283f; --gc-ground: 10px;
-            background: linear-gradient(90deg, #f1f8ff 0%, #e2f1fd 34%, #b9def8 70%, #9fd0f3 100%); }
-  .banner.night { color: #fff; background: linear-gradient(90deg, #1b2f52 0%, #15284a 36%, #0f1f3d 72%, #0a1830 100%); }
-  .gc-ground { position: absolute; left: 0; right: 0; bottom: 0; height: var(--gc-ground);
-               background: repeating-linear-gradient(90deg, #5aa83d 0 22px, #6cbb4c 22px 44px); }
-  .banner:has(.gc-scene.thirsty) .gc-ground { background: repeating-linear-gradient(90deg, #b9a548 0 22px, #cbb85c 22px 44px); }
-  .night .gc-ground { background: repeating-linear-gradient(90deg, #1f4a2a 0 22px, #245433 22px 44px); }
-  .banner.night:has(.gc-scene.thirsty) .gc-ground { background: repeating-linear-gradient(90deg, #4a4222 0 22px, #554c2a 22px 44px); }
+  .banner { position: relative; overflow: hidden; height: 90px; color: #10283f; --gc-ground: 10px; background: #dbeefb; }
+  .banner.night { color: #fff; background: #16233d; }
   /* The scene leaves the title row room for the title and its pill (at least 250 px of the card); with the detail
      button in the corner, it stands lower and smaller, under the button. */
   .banner { --gc-stage-w: min(200px, 46%, max(40%, 100% - 250px)); }
   .banner:has(> .zoom) { --gc-stage-w: min(135px, 40%); }
-  .gc-stage { position: absolute; right: 0; bottom: var(--gc-ground); width: 230px; height: 80px; }
-  .gc-scene { display: block; width: 100%; height: 100%; overflow: hidden;
-              -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }
+  /* What the picture shows opens on a tap; the text stays above it. */
+  .gc-stage .walls { pointer-events: none; }${SCENE_STYLES}
   .gc-cloud { animation: gc-drift 4s ease-in-out infinite alternate; }
-  .gc-cloud.gc-slow { animation-duration: 5.5s; animation-delay: -2s; }
-  .gc-star { fill: #fff; opacity: .8; }
-  .gc-star.tw { animation: gc-twinkle 3.2s ease-in-out infinite alternate; }
   .gc-plant { transform-box: fill-box; transform-origin: 50% 100%; }
-  :is(.watering, .rain) > .gc-plant { animation: gc-sway 1.6s ease-in-out infinite alternate; }
-  .thirsty > .gc-plant { animation: gc-wilt 3s ease-in-out infinite; }
+  :is(.watering, .rain) .gc-plant { animation: gc-sway 1.6s ease-in-out infinite alternate; }
+  .thirsty .gc-plant { animation: gc-wilt 3s ease-in-out infinite; }
   .gc-plant.p1 { animation-delay: -.5s !important; } .gc-plant.p2 { animation-delay: -1s !important; }
-  .gc-spray { stroke-dasharray: .1 5; animation: gc-spray .7s linear infinite; }
+  .gc-spray { stroke-dasharray: 7 6; animation: gc-spray .7s linear infinite; }
   .gc-drop { animation: gc-fall 1.1s linear infinite; } .gc-drop.d1 { animation-delay: -.28s; } .gc-drop.d2 { animation-delay: -.55s; } .gc-drop.d3 { animation-delay: -.83s; }
   .gc-rays { transform-box: fill-box; transform-origin: center; animation: gc-turn 12s linear infinite; }
   .gc-glow { opacity: .25; animation: gc-heat 1.8s ease-in-out infinite; }
@@ -168,15 +159,15 @@ export const BANNER_STYLE = `
   .banner .titles.dot-only .chip { padding: 4px; } .banner .titles.dot-only .chip-text { display: none; }
   @keyframes gc-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
   @keyframes gc-wilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg) scaleY(.93); } }
-  @keyframes gc-spray { to { stroke-dashoffset: -10.2; } }
+  @keyframes gc-spray { to { stroke-dashoffset: -13; } }
   @keyframes gc-fall { from { transform: translate(3px, -9px); opacity: 0; } 25%, 80% { opacity: .8; } to { transform: translate(-4px, 11px); opacity: 0; } }
   @keyframes gc-turn { to { transform: rotate(360deg); } }
   @keyframes gc-heat { 0%, 100% { opacity: .18; } 50% { opacity: .38; } }
   @keyframes gc-drift { to { transform: translateX(4px); } }
-  @keyframes gc-twinkle { from { opacity: .35; } to { opacity: 1; } }
-  @container gc-card (max-width: 330px) { .gc-stage { width: 172px; height: 60px; } }
+  @container gc-card (max-width: 330px) { .banner { --sk: .7; } }
+  @container gc-card (max-width: 420px) { .banner { --sk: .84; } }
   /* Narrow card: no room for the scene beside the title, the sky and the lawn stay. */
-  @container gc-card (max-width: 270px) { .gc-stage { display: none; } .htext { right: 34px; } }
+  @container gc-card (max-width: 270px) { .scene { display: none; } .htext { right: 34px; } }
   @media (prefers-reduced-motion: reduce) { .gc-stage * { animation: none !important; } }
 `;
 
