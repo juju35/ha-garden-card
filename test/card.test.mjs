@@ -612,7 +612,7 @@ test("moisture_sensors: a value that cannot be relied on is to confirm, neither 
   const now = NOW;
   const st = (state, attributes = {}, hours = 0, more = {}) => ({ entity_id: "sensor.bed", state, attributes: { friendly_name: "Bed", unit_of_measurement: "%", ...attributes }, last_updated: new Date(now - hours * 3.6e6).toISOString(), ...more });
   const shown = async (state, item = "sensor.bed", others = []) => {
-    const { html } = await mount({ zones: [], plants: [], plants_auto: false, weather: "none", moisture_sensors: [item, ...others] }, { extraStates: { "sensor.bed": state } });
+    const { html } = await mount({ zones: [], plants: [], plants_auto: false, weather: "none", moisture_sensors: [item, ...others] }, { extraStates: { "sensor.bed": state }, overrides: { "valve.potager": { state: "closed" } } });
     return html().replace(/<style>[\s\S]*?<\/style>/g, "").replace(/[\u00a0\u202f]/g, " ");
   };
   const old = { entity: "sensor.bed", max_age: "06:00:00" };
