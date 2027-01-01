@@ -174,6 +174,7 @@ export class GardenCardEditor extends GardenEditorBase {
   static get toggles() {
     return [
       ["illustration", true],
+      ["animations", true],
       ["show_title", true],
       ["show_subtitle", true],
       ["show_weather", true],

@@ -27,7 +27,8 @@ export const ANIM_CSS = `
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }`;
 
 export const svgDoc = (w, h, body, anim = false) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${anim ? `<style>${ANIM_CSS}</style>` : ""}${body}</svg>`;
-export const svgUri = (svg) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+// `still`: without the animations (`animations: false`), which a card's styles cannot stop inside an image.
+export const svgUri = (svg, still) => `data:image/svg+xml,${encodeURIComponent(still ? svg.replace(/<\/svg>\s*$/, "<style>* { animation: none !important; }</style></svg>") : svg)}`;
 
 // Lawn (width w from x, its top at y), its blades swaying in the water or the rain.
 export const lawn = (x, y, w, moving, night = false) => {
@@ -78,7 +79,7 @@ export const cloud = (x, y, dark) =>
 
 // The garden (160 × 120) for an activity: "watering", "rain", "thirsty" or null. At night (the illustrated
 // header's night theme) the sun is left out (the header's sky has the moon) and the lawn is darker.
-export const gardenSvg = (activity = null, night = false) => {
+export const gardenSvg = (activity = null, night = false, still = false) => {
   let s = "";
   if (activity === "rain") {
     s += cloud(30, 30, true);
@@ -91,7 +92,7 @@ export const gardenSvg = (activity = null, night = false) => {
   s += sprinkler(52, 106, activity === "watering");
   s += plantPot(122, 106, activity === "thirsty");
   if (activity === "thirsty") s += `<path d="M104 112 l4 3 l-2 3 M128 113 l3 2" stroke="#3f6b2b" stroke-width="1.2" fill="none" opacity=".7"/>`;
-  return svgUri(svgDoc(160, 120, s, !!activity));
+  return svgUri(svgDoc(160, 120, s, !!activity), still);
 };
 
 // Day or night: forced by `illustration_theme`, else Home Assistant's dark theme alone (a light theme keeps the day picture after sunset).

@@ -195,6 +195,7 @@ language: en
 |---|---|---|---|
 | `title` | both | Garden | Card title |
 | `illustration` | both | `true` | Illustrated header: the animated sprinkler and its plants on a 90 px banner with its lawn strip; `false` for the classic header (and the garden picture in the card's body) |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | Day or night picture of the header: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_title` | both | `true` | Show the title in the header |
 | `show_subtitle` | both | `true` | Show the subtitle (next watering, or the number of zones and plants) |

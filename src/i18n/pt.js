@@ -83,6 +83,7 @@ export default {
   zoom_helper: "Muda o minicartão para o conteúdo do cartão completo",
   language: "Idioma",
   lang_auto: "Automático",
+  animations: "Animações",
   illustration: "Ilustração animada",
   illustration_theme: "Tema da ilustração",
   theme_auto: "Automático (segue o tema)",
