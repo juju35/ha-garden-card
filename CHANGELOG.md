@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 - 2027-01-02
 
 ### Features
 - **Soil values to confirm**: a sensor of `moisture_sensors` restored after a restart, assumed, in another unit than % or older than its `max_age` (new, per sensor) is *To confirm*, with the reason, rather than dry or wet, on its gauge and in the summary. A recent 0 % stays a real value (#53).
