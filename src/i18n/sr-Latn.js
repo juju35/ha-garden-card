@@ -83,6 +83,7 @@ export default {
   zoom_helper: "Prebacuje mini karticu na sadržaj pune kartice",
   language: "Jezik",
   lang_auto: "Automatski",
+  animations: "Animacije",
   illustration: "Animirana ilustracija",
   illustration_theme: "Tema ilustracije",
   theme_auto: "Automatski (prati temu)",

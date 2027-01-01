@@ -83,6 +83,7 @@ export default {
   zoom_helper: "Skifter minikortet til det fulde korts indhold",
   language: "Sprog",
   lang_auto: "Automatisk",
+  animations: "Animationer",
   illustration: "Animeret illustration",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatisk (følger temaet)",

@@ -83,6 +83,7 @@ export default {
   zoom_helper: "Cambia la minitarjeta al contenido de la tarjeta completa",
   language: "Idioma",
   lang_auto: "Automático",
+  animations: "Animaciones",
   illustration: "Ilustración animada",
   illustration_theme: "Tema de la ilustración",
   theme_auto: "Automático (sigue el tema)",

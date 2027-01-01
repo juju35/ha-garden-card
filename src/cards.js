@@ -723,7 +723,7 @@ export class GardenCard extends HTMLElement {
     if (this._illustrated()) return "";
     const act = this._activity(sum);
     const target = this._pictureTarget(sum, act);
-    return `<div class="picture${target ? " clickable" : ""}"${moreInfo(target)} aria-label="${esc(this._config.title || this._t("garden"))}"><img src="${gardenSvg(act)}" alt=""></div>`;
+    return `<div class="picture${target ? " clickable" : ""}"${moreInfo(target)} aria-label="${esc(this._config.title || this._t("garden"))}"><img src="${gardenSvg(act, false, this._config.animations === false)}" alt=""></div>`;
   }
 
   // The banner's scene: the sprinkler and its plants, at what goes on (the current activity).

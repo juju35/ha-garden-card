@@ -83,6 +83,7 @@ export default {
   zoom_helper: "Přepne mini kartu na obsah plné karty",
   language: "Jazyk",
   lang_auto: "Automaticky",
+  animations: "Animace",
   illustration: "Animovaná ilustrace",
   illustration_theme: "Motiv ilustrace",
   theme_auto: "Automaticky (podle motivu)",
