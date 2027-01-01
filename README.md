@@ -202,7 +202,7 @@ language: en
 | `zones` | both | Automatic | Watering zones: entity ids of valves or switches, or objects (see [Zone options](#zone-options)); empty or absent, the zones of the [supported integrations](#supported-integrations) |
 | `plants` | both | Automatic | Plants: `plant.*` entity ids, devices (`device:` its name or id) or plants made of sensors (see [Plant options](#plant-options)); absent, every plant entity and every plant sensor device |
 | `plants_auto` | both | `true` | **YAML only.** With `plants: []`, `false` shows no plant at all; otherwise an empty list means the plants found automatically |
-| `moisture_sensors` | both | Automatic | Soil moisture sensors: entity ids, or objects with `entity`, `name`, `min` and `max` (default 20–60 %); absent, the moisture sensors of no plant and no zone |
+| `moisture_sensors` | both | Automatic | Soil moisture sensors: entity ids, or objects with `entity`, `name`, `min` and `max` (default 20–60 %), and `max_age` (see [A soil value to confirm](#a-soil-value-to-confirm)); absent, the moisture sensors of no plant and no zone |
 | `weather` | both | First weather entity | Weather entity whose forecast gives the rain expected; `none` for no rain suggestion |
 | `rain_sensor` | both | — | Sensor giving the rain expected over the window (in its unit, mm by default), used instead of the forecast amount (e.g. a Météo-France or OpenWeatherMap rain sensor) |
 | `rain_threshold` | both | `2` | Rain expected over the window from which watering is not needed, in the forecast's unit (mm, or in) |
@@ -254,6 +254,25 @@ Every helper left out is looked for on the zone's device (when the device holds 
 | `min_moisture`, `max_moisture`, `min_conductivity`, `max_conductivity`, `min_illuminance`, `max_illuminance`, `min_temperature`, `max_temperature`, `min_battery` | Thresholds |
 
 Default thresholds: those of the plant integration, moisture 20–60 %, fertility 500–3000 µS/cm, battery 20 %. Light and temperature have no default (the plant integration checks light against the day's maximum, so a threshold on the current light would warn every night): set them with the options above, or they come from Plant Monitor's numbers. A plant whose moisture is under its minimum is shown in red (it needs water), other readings out of their range in orange.
+
+### A soil value to confirm
+
+A sensor of `moisture_sensors` whose value cannot be relied on is *To confirm*, with the reason, rather than dry or wet: its mark is hollow, its value grey, and the section counts it apart. The summary shows another sensor first. It is so when:
+
+- Home Assistant says the value was restored after a restart (`restored` attribute), until a new reading comes;
+- the value is assumed (`assumed_state` attribute);
+- its unit is not `%` (a sensor without a unit is read as `%`);
+- its last reading is older than its `max_age`, when it has one. The same value received again is a new reading.
+
+```yaml
+type: custom:garden-card
+moisture_sensors:
+  - sensor.lawn_soil_moisture
+  - entity: sensor.hedge_soil_moisture
+    max_age: "06:00:00" # or a number of seconds
+```
+
+A recent `0 %` stays a real value.
 
 ### Starting a zone
 
@@ -325,6 +344,12 @@ Plants with their gauges (the green band is the plant's range), on a dry day:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-garden-card/main/screenshots/card-plants.png" alt="plants" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-garden-card/main/screenshots/card-plants-dark.png" alt="plants dark" width="400"> |
+
+Soil values to confirm:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-garden-card/main/screenshots/card-to-confirm.png" alt="Garden card: soil moisture values to confirm" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-garden-card/main/screenshots/card-to-confirm-dark.png" alt="Garden card: soil moisture values to confirm, dark theme" width="380"> |
 
 ### Mini card
 

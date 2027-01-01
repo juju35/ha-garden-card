@@ -5,7 +5,7 @@ import { DEFAULT_COLLAPSED, ICONS, PLATFORMS, PRESETS, RAINY, READINGS, THRESHOL
 import { gardenSvg, gcIsNight } from "./drawn-picture.js";
 import { bannerScene, fitScene } from "./scene-banner.js";
 import { sprinklerScene } from "./scene-garden.js";
-import { asList, clamp, domainOf, esc, fmtCountdown, fmtNum, fmtReading, fmtWhen, intlLocale, levelClass, levelOf, moreInfo, num, parseLocal, posOf, rainOutlook, svgIcon, t, timeOf, unitMs, valid } from "./helpers.js";
+import { asList, clamp, domainOf, doubtOf, esc, fmtCountdown, fmtNum, fmtReading, fmtWhen, intlLocale, levelClass, levelOf, moreInfo, num, parseLocal, posOf, rainOutlook, svgIcon, t, timeOf, unitMs, valid } from "./helpers.js";
 import { RUNS, nameOf, refreshPlants, resolve, swvPayload } from "./discovery.js";
 import { morph, textWidth } from "./dom-patching.js";
 import { BANNER_STYLE, BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, FOCUS_SELECTOR, FULL_STYLE, MINI_STYLE, RING_C, focusKey, isOutside, watchOutside } from "./styles.js";
@@ -773,17 +773,26 @@ export class GardenCard extends HTMLElement {
       }
       return `<div class="alert-line active clickable" role="button" tabindex="0" data-entity="${esc(z.entity)}">${svgIcon(ICONS.sprinkler)}<span>${esc(`${z.name} · ${this._t("runs_until_stopped")}`)}</span></div>`;
     }
-    const soil = m.soil.find((x) => num(this._s(x.entity)) !== null);
+    // A sensor whose value can be used first, else one to confirm, said so.
+    const read = m.soil.filter((x) => num(this._s(x.entity)) !== null);
+    const soil = read.find((x) => !this._doubt(x)) ?? read[0];
+    const doubt = soil && this._doubt(soil);
     const plant = m.plants.find((p) => p.values.moisture !== undefined && p.values.moisture !== null);
     const id = soil ? soil.entity : plant ? plant.sensors.moisture || plant.entity : null;
     const v = soil ? num(this._s(soil.entity)) : plant ? plant.values.moisture : null;
     if (v === null) return "";
     const range = soil ? [soil.min ?? THRESHOLDS.moisture[0], soil.max ?? THRESHOLDS.moisture[1]] : plant.thresholds.moisture;
-    const cls = levelClass("moisture", levelOf(v, range));
+    const cls = doubt ? "doubt" : levelClass("moisture", levelOf(v, range));
     const name = soil ? nameOf(this._hass, soil.entity, soil.name) : plant.name;
-    return `<div class="big ${cls}${id ? " clickable" : ""}"${moreInfo(id)} title="${esc(`${this._t("moisture")}: ${name}`)}">${svgIcon(ICONS.moisture)}<span class="pct num">${Math.round(
+    const unit = doubt?.vars?.unit ?? "%";
+    return `<div class="big ${cls}${id ? " clickable" : ""}"${moreInfo(id)} title="${esc(`${this._t("moisture")}: ${name}${doubt ? ` · ${this._t(doubt.key, doubt.vars)}` : ""}`)}">${svgIcon(ICONS.moisture)}<span class="pct num">${Math.round(
       v,
-    )}<small>% · ${esc(name)}</small></span></div>`;
+    )}<small>${esc(unit)} · ${esc(name)}${doubt ? ` · ${esc(this._t("to_confirm"))}` : ""}</small></span></div>`;
+  }
+
+  // Why the value of a soil sensor is to confirm, null when it can be used.
+  _doubt(s) {
+    return doubtOf(this._hass, this._config, this._s(s.entity), s.max_age, Date.now());
   }
 
   _hero(m, sum) {
@@ -983,14 +992,27 @@ export class GardenCard extends HTMLElement {
       const st = this._s(s.entity);
       const v = num(st);
       const range = [s.min ?? THRESHOLDS.moisture[0], s.max ?? THRESHOLDS.moisture[1]];
-      const level = levelOf(v, range);
+      const doubt = this._doubt(s);
+      const name = esc(nameOf(this._hass, s.entity, s.name));
+      if (doubt) return this._soilDoubt(s, v, doubt, name);
       // The name of the sensor replaces the "Moisture" label.
-      return this._gauge("moisture", s.entity, v, "%", range, level).replace(
+      return this._gauge("moisture", s.entity, v, "%", range, levelOf(v, range)).replace(
         `<span class="lbl">${esc(this._t("moisture"))}</span>`,
-        `<span class="lbl">${esc(nameOf(this._hass, s.entity, s.name))}</span>`,
+        () => `<span class="lbl">${name}</span>`,
       );
     });
-    return `<div>${this._sectionTitle("soil", ICONS.moisture, this._t("soil"), String(m.soil.length))}${this._isCollapsed("soil") ? "" : `<div class="soil">${rows.join("")}</div>`}</div>`;
+    const doubts = m.soil.filter((s) => this._doubt(s)).length;
+    const count = doubts ? `${m.soil.length} · ${this._t("to_confirm_count", { n: doubts })}` : String(m.soil.length);
+    return `<div>${this._sectionTitle("soil", ICONS.moisture, this._t("soil"), count)}${this._isCollapsed("soil") ? "" : `<div class="soil">${rows.join("")}</div>`}</div>`;
+  }
+
+  // A soil sensor whose value is to confirm: no verdict nor band, a hollow mark (none in another unit than %), the reason under it.
+  _soilDoubt(s, v, doubt, name) {
+    const unit = doubt.vars?.unit;
+    const why = esc(this._t(doubt.key, doubt.vars));
+    return `<div class="gauge doubt clickable"${moreInfo(s.entity)} title="${why}">${svgIcon(ICONS.moisture)}<span class="lbl">${name}</span><div class="track">${
+      unit ? "" : `<div class="mark" style="left:${(clamp(v / 100, 0, 1) * 100).toFixed(1)}%"></div>`
+    }</div><span class="v num">${esc(fmtReading("moisture", v, unit ?? "%", this._locale()))}</span><div class="why"><span class="to-confirm">${esc(this._t("to_confirm"))}</span><span>${why}</span></div></div>`;
   }
 
   _render() {
