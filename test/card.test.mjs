@@ -607,3 +607,40 @@ test("#219 winter pause prevents new runs including a pending duration dialog", 
   hass.states["input_boolean.winter"].state = "off";
   assert.match(card._waterInfo(card._model.zones[0]), /dry/);
 });
+
+test("moisture_sensors: a value that cannot be relied on is to confirm, neither dry nor wet (#53)", async () => {
+  const now = NOW;
+  const st = (state, attributes = {}, hours = 0, more = {}) => ({ entity_id: "sensor.bed", state, attributes: { friendly_name: "Bed", unit_of_measurement: "%", ...attributes }, last_updated: new Date(now - hours * 3.6e6).toISOString(), ...more });
+  const shown = async (state, item = "sensor.bed", others = []) => {
+    const { html } = await mount({ zones: [], plants: [], plants_auto: false, weather: "none", moisture_sensors: [item, ...others] }, { extraStates: { "sensor.bed": state }, overrides: { "valve.potager": { state: "closed" } } });
+    return html().replace(/<style>[\s\S]*?<\/style>/g, "").replace(/[\u00a0\u202f]/g, " ");
+  };
+  const old = { entity: "sensor.bed", max_age: "06:00:00" };
+  for (const [state, item, why] of [
+    [st("18", { restored: true }), "sensor.bed", "Value restored after a restart"],
+    [st("18", { assumed_state: true }), "sensor.bed", "Assumed value"],
+    [st("18", { unit_of_measurement: "<b>" }), "sensor.bed", "Value in &lt;b&gt;, not in %"],
+    [st("18", {}, 9), old, /Last reading 9 hrs? ago/],
+    [st("18", {}, 72), { ...old, max_age: 3600 }, /Last reading 3 days ago/],
+  ]) {
+    const out = await shown(state, item);
+    assert.ok(why.test ? why.test(out) : out.includes(why), `${why}: ${out.match(/class="why">.*?<\/div>/)?.[0]}`);
+    assert.match(out, /class="gauge doubt/, String(why));
+    assert.match(out, /1 · 1 to confirm/, String(why));
+    assert.doesNotMatch(out, /data-thirst|gauge crit|big crit|<b>/, String(why));
+  }
+  // A recent zero, no age asked for, the same value received again: real values.
+  for (const [state, item] of [
+    [st("0"), old],
+    [st("18", {}, 9), "sensor.bed"],
+    [st("18", {}, 9), { entity: "sensor.bed", max_age: 0 }],
+    [st("18", {}, 9, { last_reported: new Date(now - 6e4).toISOString() }), old],
+    [st("18", { unit_of_measurement: undefined }), "sensor.bed"],
+  ]) {
+    const out = await shown(state, item);
+    assert.match(out, /gauge crit/);
+    assert.doesNotMatch(out, /doubt/);
+  }
+  // The summary takes a sensor that can be used first.
+  assert.match(await shown(st("18", { restored: true }), "sensor.bed", ["sensor.sol_gazon"]), /class="big ok[^>]*Lawn soil/);
+});

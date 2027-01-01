@@ -243,6 +243,10 @@ export const FULL_STYLE = `
   .gauge .v { text-align: right; font-weight: 500; white-space: nowrap; min-width: 4ch; }
   .gauge.warn .v, .gauge.crit .v { color: color-mix(in srgb, var(--c) 50%, var(--primary-text-color)); }
   .gauge.warn > .icon, .gauge.crit > .icon { color: var(--c); }
+  .gauge.doubt .v, .big.doubt, .big.doubt .pct { color: var(--secondary-text-color); }
+  .gauge.doubt .mark { background: var(--card-background-color, #fff); border: 2px dashed var(--secondary-text-color); }
+  .gauge .why { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; font-size: 11px; line-height: 16px; color: var(--secondary-text-color); }
+  .to-confirm { flex: none; padding: 0 7px; border: 1px dashed currentColor; border-radius: 9px; font-weight: 500; }
   .track { position: relative; height: 6px; border-radius: 3px; background: var(--divider-color, rgba(127,127,127,.25)); }
   .track .band { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: color-mix(in srgb, var(--gc-ok) 40%, transparent); }
   .track .mark { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--c, var(--gc-ok));

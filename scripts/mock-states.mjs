@@ -88,3 +88,9 @@ export const watering = {};
 export const raining = { "valve.potager": { state: "closed" }, "binary_sensor.potager_arrosage": { state: "off" }, "sensor.potager_restant": { state: "0" } };
 // thirsty — nothing waters, dry forecast (see dryForecast), the tomatoes need water.
 export const thirsty = raining;
+
+// Soil sensors whose value is to confirm: restored after a restart, and received nine hours ago.
+const soilOf = (entity_id, state, friendly_name, more = {}, hours = 0) => ({
+  [entity_id]: { entity_id, state, attributes: { friendly_name, device_class: "moisture", unit_of_measurement: "%", ...more }, last_updated: iso(NOW - hours * 3.6e6) },
+});
+export const toConfirm = { ...soilOf("sensor.greenhouse_soil", "18", "Greenhouse", { restored: true }), ...soilOf("sensor.hedge_soil", "27", "Hedge", {}, 9) };

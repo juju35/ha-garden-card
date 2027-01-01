@@ -119,6 +119,32 @@ export const levelOf = (v, [min, max]) => (v === null || v === undefined ? null 
 // Moisture below its minimum is the alert of a garden card (the plant needs water); the rest is a warning.
 export const levelClass = (key, level) => (level === "low" && key === "moisture" ? "crit" : level === "low" || level === "high" ? "warn" : "ok");
 
+// An age: a number of seconds, or "HH:MM:SS", in ms; null when there is none (empty, zero, not an age).
+export const ageOf = (value) => {
+  const s = String(value ?? "")
+    .trim()
+    .split(":")
+    .reduce((sum, n) => sum * 60 + Number(n), 0);
+  return Number.isFinite(s) && s > 0 ? s * 1000 : null;
+};
+// Why the value of a soil sensor is to confirm: { key, vars } of the text that says it, or null when it can be used.
+// The same value received again is a new reading (`last_reported`).
+export const doubtOf = (hass, config, s, maxAge, now) => {
+  if (num(s) === null) return null;
+  const a = s.attributes || {};
+  const unit = String(a.unit_of_measurement ?? "").trim();
+  if (unit && unit !== "%") return { key: "doubt_unit", vars: { unit } };
+  if (a.restored === true) return { key: "doubt_restored" };
+  if (a.assumed_state === true) return { key: "doubt_assumed" };
+  const limit = ageOf(maxAge);
+  const at = Date.parse(s.last_reported ?? s.last_updated);
+  if (limit === null || !(now - at > limit)) return null;
+  const min = Math.floor((now - at) / 6e4);
+  const [n, one] = min < 60 ? [min, "minute"] : min < 2880 ? [Math.floor(min / 60), "hour"] : [Math.floor(min / 1440), "day"];
+  const age = new Intl.NumberFormat(intlLocale(hass, config), { style: "unit", unit: one, unitDisplay: "short" }).format(n);
+  return { key: "doubt_old", vars: { age } };
+};
+
 // Position of a value on a gauge (0..1): light on a logarithmic scale, conductivity up to beyond its maximum.
 export const scaleOf = (key, range, v) => {
   if (key === "illuminance") return { lo: 1, hi: 5, f: (x) => Math.log10(Math.max(10, x)) };
