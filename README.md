@@ -202,7 +202,7 @@ language: en
 | `zones` | both | Automatic | Watering zones: entity ids of valves or switches, or objects (see [Zone options](#zone-options)); empty or absent, the zones of the [supported integrations](#supported-integrations) |
 | `plants` | both | Automatic | Plants: `plant.*` entity ids, devices (`device:` its name or id) or plants made of sensors (see [Plant options](#plant-options)); absent, every plant entity and every plant sensor device |
 | `plants_auto` | both | `true` | **YAML only.** With `plants: []`, `false` shows no plant at all; otherwise an empty list means the plants found automatically |
-| `moisture_sensors` | both | Automatic | Soil moisture sensors: entity ids, or objects with `entity`, `name`, `min` and `max` (default 20–60 %), and `max_age` (see [A soil value to confirm](#a-soil-value-to-confirm)); absent, the moisture sensors of no plant and no zone |
+| `moisture_sensors` | both | Automatic | Soil moisture sensors: entity ids, or objects with `entity`, `name`, `min` and `max` (default 20–60 %), `max_age` (see [A soil value to confirm](#a-soil-value-to-confirm)) and `levels` (see [Three levels of soil moisture](#three-levels-of-soil-moisture)); absent, the moisture sensors of no plant and no zone |
 | `weather` | both | First weather entity | Weather entity whose forecast gives the rain expected; `none` for no rain suggestion |
 | `rain_sensor` | both | — | Sensor giving the rain expected over the window (in its unit, mm by default), used instead of the forecast amount (e.g. a Météo-France or OpenWeatherMap rain sensor) |
 | `rain_threshold` | both | `2` | Rain expected over the window from which watering is not needed, in the forecast's unit (mm, or in) |
@@ -273,6 +273,28 @@ moisture_sensors:
 ```
 
 A recent `0 %` stays a real value.
+
+### Three levels of soil moisture
+
+With `levels`, a sensor of `moisture_sensors` is a single line: its name, its value and a colored word, easy to compare on a phone. Each sensor has its own two limits:
+
+```yaml
+type: custom:garden-card
+moisture_sensors:
+  - entity: sensor.bed_soil_moisture
+    levels: [22, 28]
+  - entity: sensor.hedge_soil_moisture
+    levels: [18, 30]
+    max_age: "06:00:00"
+```
+
+| Value, with `[22, 28]` | Level |
+|---|---|
+| Under 22 % | *Dry*, red |
+| From 22 % to under 28 % | *Medium*, orange |
+| 28 % and more | *Moist*, green |
+
+*To confirm* comes before the level when the value cannot be relied on. A sensor without `levels` keeps its optimal range (`min`, `max`), which also tells when there is too much water. Limits that are not two numbers in order are ignored.
 
 ### Starting a zone
 

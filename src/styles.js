@@ -246,6 +246,12 @@ export const FULL_STYLE = `
   .gauge.doubt .v, .big.doubt, .big.doubt .pct { color: var(--secondary-text-color); }
   .gauge.doubt .mark { background: var(--card-background-color, #fff); border: 2px dashed var(--secondary-text-color); }
   .gauge .why { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; font-size: 11px; line-height: 16px; color: var(--secondary-text-color); }
+  .soil-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 28px; min-width: 0; font-size: 13px; }
+  .soil-row .lbl { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .soil-row .v { flex: none; font-weight: 500; }
+  .soil-row .chip { flex: none; padding: 1px 8px; } .soil-row .chip-text { display: inline; }
+  .soil-row.doubt .v { color: var(--secondary-text-color); }
+  .soil-row .chip.doubt { background: none; border: 1px dashed currentColor; padding: 0 7px; color: var(--secondary-text-color); } .soil-row .chip.doubt .dot { display: none; }
   .to-confirm { flex: none; padding: 0 7px; border: 1px dashed currentColor; border-radius: 9px; font-weight: 500; }
   .track { position: relative; height: 6px; border-radius: 3px; background: var(--divider-color, rgba(127,127,127,.25)); }
   .track .band { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: color-mix(in srgb, var(--gc-ok) 40%, transparent); }

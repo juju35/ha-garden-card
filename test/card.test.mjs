@@ -644,3 +644,21 @@ test("moisture_sensors: a value that cannot be relied on is to confirm, neither 
   // The summary takes a sensor that can be used first.
   assert.match(await shown(st("18", { restored: true }), "sensor.bed", ["sensor.sol_gazon"]), /class="big ok[^>]*Lawn soil/);
 });
+
+test("moisture_sensors: levels give a line per sensor with its word, to confirm first (#58)", async () => {
+  const shown = async (state, levels, attributes = {}) => {
+    const { html } = await mount(
+      { zones: [], plants: [], plants_auto: false, weather: "none", moisture_sensors: [{ entity: "sensor.bed", name: "<i>Bed", levels }] },
+      { extraStates: { "sensor.bed": { entity_id: "sensor.bed", state, attributes: { unit_of_measurement: "%", ...attributes }, last_updated: new Date(NOW).toISOString() } }, overrides: { "valve.potager": { state: "closed" } } },
+    );
+    return html().replace(/<style>[\s\S]*?<\/style>/g, "");
+  };
+  const word = (out) => /class="soil-row (\w+)[\s\S]*?chip-text">([^<]*)</.exec(out)?.slice(1).join(" ");
+  for (const [v, expected] of [["0", "crit Dry"], ["21.9", "crit Dry"], ["22", "warn Medium"], ["27.9", "warn Medium"], ["28", "ok Moist"], ["95", "ok Moist"], ["unavailable", "idle Unavailable"]]) assert.equal(word(await shown(v, [22, 28])), expected, v);
+  const doubt = await shown("18", [22, 28], { restored: true });
+  assert.equal(word(doubt), "doubt To confirm");
+  assert.match(doubt, /title="Value restored after a restart"/);
+  assert.match(await shown("29", [22, 28]), /class="big ok/);
+  assert.doesNotMatch(await shown("29", [22, 28]), /<i>/);
+  for (const levels of [[28, 22], [22], ["a", 3], [null, 28], "22", undefined]) assert.match(await shown("18", levels), /class="gauge crit/, String(levels));
+});
