@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 - 2027-01-02
 
 ### Features
 - **Three levels of soil moisture**: with `levels: [22, 28]` on a sensor of `moisture_sensors`, it is a single line with its name, its value and *Dry*, *Medium* or *Moist* in red, orange or green. *To confirm* still comes first; without `levels`, the optimal range stays as it is (#58).
