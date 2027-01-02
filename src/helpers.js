@@ -127,6 +127,14 @@ export const ageOf = (value) => {
     .reduce((sum, n) => sum * 60 + Number(n), 0);
   return Number.isFinite(s) && s > 0 ? s * 1000 : null;
 };
+// `levels: [22, 28]` of a soil sensor (#58): dry under the first, wet from the second on, in between otherwise. Null without
+// two limits in order.
+export const soilLevels = (levels) => {
+  const [low, high] = Array.isArray(levels) && levels.length === 2 ? levels.map((x) => (x === null || x === "" ? Number.NaN : Number(x))) : [];
+  return Number.isFinite(low) && Number.isFinite(high) && low < high ? [low, high] : null;
+};
+export const soilStep = (v, [low, high]) => (v < low ? { key: "lv_dry", cls: "crit" } : v < high ? { key: "lv_medium", cls: "warn" } : { key: "lv_wet", cls: "ok" });
+
 // Why the value of a soil sensor is to confirm: { key, vars } of the text that says it, or null when it can be used.
 // The same value received again is a new reading (`last_reported`).
 export const doubtOf = (hass, config, s, maxAge, now) => {
